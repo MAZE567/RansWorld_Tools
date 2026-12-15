@@ -1398,6 +1398,33 @@ td:first-child {
 }
 
 
+/* === 右側小地圖視窗：捲軸拉桿與邊框縮放手把拉開距離 === */
+#tab-map .rwm-minimap-outer {
+  padding: 18px !important;
+  box-sizing: border-box !important;
+}
+#tab-map .rwm-minimap-scroll {
+  border: 1px solid #354c73 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+#tab-map .rwm-minimap-scroll::-webkit-scrollbar {
+  width: 13px;
+  height: 13px;
+}
+#tab-map .rwm-minimap-scroll::-webkit-scrollbar-track {
+  background: #0c1424;
+  border-radius: 8px;
+}
+#tab-map .rwm-minimap-scroll::-webkit-scrollbar-thumb {
+  background: #5b7cb0;
+  border-radius: 8px;
+  border: 2px solid #0c1424;
+}
+#tab-map .rwm-minimap-scroll::-webkit-scrollbar-thumb:hover {
+  background: #84b6fa;
+}
+
   </style>
   <style>
     .skill-subnav {
@@ -1526,6 +1553,67 @@ td:first-child {
       background: #0d1524;
       border-top: 1px solid #253654;
     }
+    .credit-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .credit-list li {
+      margin: 2px 0;
+    }
+    .credit-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .credit-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .site-footer {
+      margin-top: 28px;
+      padding: 14px 16px;
+      border: 1px solid #293958;
+      border-radius: 14px;
+      background: rgba(15, 23, 41, 0.85);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* === 地圖右側小地圖視窗：把捲軸整個往內縮 16px，徹底避開外框縮放手把 === */
+    .rwm-minimap-pad-wrap {
+      padding: 16px !important;
+      box-sizing: border-box !important;
+    }
+    .rwm-minimap-scroll-box {
+      border: 1px solid #2d4266 !important;
+      border-radius: 8px !important;
+      box-sizing: border-box !important;
+    }
+    .rwm-minimap-scroll-box::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    .rwm-minimap-scroll-box::-webkit-scrollbar-track {
+      background: #0b1220;
+    }
+    .rwm-minimap-scroll-box::-webkit-scrollbar-thumb {
+      background: #5573a3;
+      border-radius: 6px;
+      border: 2px solid #0b1220;
+    }
+    .rwm-minimap-scroll-box::-webkit-scrollbar-thumb:hover {
+      background: #7db0f5;
+    }
   </style>
 </head>
 <body>
@@ -1546,10 +1634,24 @@ td:first-child {
       </div>
     </header>
 
-    <section class="site-notice" aria-label="免責與隱私說明">
-      <b>非官方玩家自製工具說明：</b>本工具為玩家社群自製輔助網頁，與官方服務無直接關聯。
-      所有數值計算、框選判讀與紀錄皆於您的瀏覽器本機進行，不會上傳遊戲資源或存取任何帳號資訊；
-      目前等級數據收錄 <b>Lv. 200 ~ 350</b>（每級經驗條從 0 起算），實際數值與移動路線請以遊戲內為準。
+    <section class="site-notice" aria-label="免責、版權與來源聲明">
+      <b>非官方粉絲網站與使用聲明：</b>
+      <ul class="credit-list">
+        <li>本網站為玩家自行製作的<b>非官方粉絲網站</b>，與官方服務無直接關聯。</li>
+        <li>本網站<b>僅限非商業用途</b>。</li>
+        <li>本網站<b>不會直接存取玩家的遊戲帳號</b>，亦<b>不會以未經授權的方式擷取遊戲資料</b>。</li>
+        <li>遊戲素材的使用限於本次地圖與相關輔助功能製作所需的範圍；若涉及第三方擁有權利的素材，仍需遵守相關使用規範。</li>
+        <li>地圖與部分互動功能參考自原作者 <b>뭐래</b> 製作的 <b>RansWorldMap</b> 專案，並已標註來源連結。</li>
+      </ul>
+      <div class="credit-actions">
+        <a
+          class="btn small-btn view-toggle credit-link-btn"
+          href="https://wkwmd19-sketch.github.io/RansWorldMap/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >前往部分功能原作者 뭐래 網站（RansWorldMap）↗</a>
+        <span>目前等級數據收錄 <b>Lv. 200 ~ 350</b>（每級經驗條從 0 起算），實際數值與移動路線請以遊戲內為準。</span>
+      </div>
     </section>
 
     <nav class="nav" aria-label="功能分頁">
@@ -2227,6 +2329,16 @@ td:first-child {
 </div>
       </section>
     </main>
+
+    <footer class="site-footer" aria-label="頁尾來源與非商業聲明">
+      <div>非官方粉絲網站 · 僅限非商業用途 · 不存取帳號與未授權擷取遊戲資料</div>
+      <a
+        class="btn small-btn view-toggle credit-link-btn"
+        href="https://wkwmd19-sketch.github.io/RansWorldMap/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >部分功能原作者 뭐래 網站：RansWorldMap ↗</a>
+    </footer>
   </div>
 
   <!-- 召喚結果彈窗（500 抽） -->
@@ -13389,6 +13501,66 @@ document.addEventListener('click', function(ev) {
   if (btn) { setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); }
 });
 
+// 自動標記右側小地圖捲動容器與外層縮放框，拉開捲軸與縮放手把距離
+(function(){
+  function applyMinimapSpacing() {
+    const detail = document.getElementById('detail');
+    if (!detail) return;
+    const divs = detail.querySelectorAll('div');
+    for (const el of divs) {
+      const cs = getComputedStyle(el);
+      const hasScroll =
+        cs.overflowX === 'auto' || cs.overflowX === 'scroll' ||
+        cs.overflowY === 'auto' || cs.overflowY === 'scroll';
+      if (hasScroll && el.clientHeight >= 120) {
+        el.classList.add('rwm-minimap-scroll');
+        if (el.parentElement && el.parentElement !== detail) {
+          el.parentElement.classList.add('rwm-minimap-outer');
+        }
+      }
+    }
+  }
+  const detailEl = document.getElementById('detail');
+  if (detailEl) {
+    const observer = new MutationObserver(function(){
+      requestAnimationFrame(applyMinimapSpacing);
+    });
+    observer.observe(detailEl, { childList: true, subtree: true });
+    applyMinimapSpacing();
+  }
+  document.addEventListener('click', function(ev){
+    if (ev.target && ev.target.closest && ev.target.closest('.tab-btn[data-tab="map"]')) {
+      setTimeout(applyMinimapSpacing, 60);
+    }
+  });
+})();
+
+  </script>
+  <script>
+    (function () {
+      function padMinimapScrollContainer() {
+        const detail = document.getElementById('detail');
+        if (!detail) return;
+        detail.querySelectorAll('div').forEach((el) => {
+          const cs = getComputedStyle(el);
+          const isScrollable =
+            (cs.overflowX === 'auto' || cs.overflowX === 'scroll' ||
+             cs.overflowY === 'auto' || cs.overflowY === 'scroll');
+          if (isScrollable && el.clientHeight >= 120) {
+            el.classList.add('rwm-minimap-scroll-box');
+            if (el.parentElement && el.parentElement !== detail) {
+              el.parentElement.classList.add('rwm-minimap-pad-wrap');
+            }
+          }
+        });
+      }
+      const detailEl = document.getElementById('detail');
+      if (detailEl) {
+        const obs = new MutationObserver(padMinimapScrollContainer);
+        obs.observe(detailEl, { childList: true, subtree: true });
+        padMinimapScrollContainer();
+      }
+    })();
   </script>
 </body>
 </html>
