@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RansWorld 玩家整合工具 · v2.1</title>
+  <title>RansWorld 玩家整合工具 · v2.3</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
 :root {
@@ -179,6 +179,30 @@ button {
   color: #ffffff;
   background: linear-gradient(135deg, rgba(39, 120, 232, 0.96), rgba(113, 92, 226, 0.96));
   box-shadow: 0 8px 24px rgba(43, 100, 210, 0.32);
+}
+
+.subtab-btn {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 14px;
+  color: var(--muted);
+  background: #121c30;
+  font-weight: 780;
+  font-size: 13px;
+  transition: 0.16s ease;
+}
+
+.subtab-btn:hover {
+  color: #ffffff;
+  background: #192742;
+  border-color: #46618c;
+}
+
+.subtab-btn.active {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, rgba(39, 120, 232, 0.96), rgba(113, 92, 226, 0.96));
+  box-shadow: 0 6px 18px rgba(43, 100, 210, 0.28);
 }
 
 .tab-panel {
@@ -1375,6 +1399,134 @@ td:first-child {
 
 
   </style>
+  <style>
+    .skill-subnav {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+    .skill-subpanel {
+      display: none;
+    }
+    .skill-subpanel.active {
+      display: block;
+    }
+    .lv-next-hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--gold);
+      line-height: 1.35;
+    }
+    .gacha-card {
+      margin-top: 12px;
+    }
+    .gacha-alert-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #5e471b;
+      background: #1b160c;
+      color: #f7e2ac;
+      font-size: 13px;
+      line-height: 1.6;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .gacha-alert-empty {
+      color: var(--muted);
+    }
+    .gacha-alert-item {
+      padding: 2px 0;
+      font-weight: 700;
+    }
+    .gacha-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 17, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .gacha-modal-backdrop.open {
+      display: flex;
+    }
+    .gacha-modal {
+      width: min(900px, 96vw);
+      max-height: 88vh;
+      background: linear-gradient(180deg, #162238 0%, #0e1626 100%);
+      border: 1px solid #3c547d;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .gacha-modal-banner {
+      padding: 12px 18px;
+      background: linear-gradient(90deg, #1898c9 0%, #24b6e8 50%, #1898c9 100%);
+      color: #ffffff;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .gacha-modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      background: radial-gradient(circle at top, #1f3152 0%, #0c1320 75%);
+    }
+    .gacha-drop-item {
+      background: #121c2e;
+      border: 1px solid #2b3f63;
+      border-radius: 10px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .gacha-drop-item.is-high {
+      border-color: #f4ce88;
+      box-shadow: 0 0 12px rgba(244, 206, 136, 0.28);
+    }
+    .gacha-drop-item img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .gacha-drop-cat {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .gacha-drop-tier {
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .gacha-drop-qty {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f7e2ac;
+    }
+    .gacha-modal-footer {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      background: #0d1524;
+      border-top: 1px solid #253654;
+    }
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -1384,12 +1536,12 @@ td:first-child {
           <img class="brand-logo" src="./assets/brand-logo.png" alt="RansWorld 標誌">
           <div>
             <h1>RansWorld 玩家整合工具</h1>
-            <p>經驗轉生 · RP 商店 · 技能計算 · 寵物骰子 · 世界地圖</p>
+            <p>經驗轉生 · RP 商店 · 技能系統 · 寵物骰子 · 世界地圖</p>
           </div>
         </div>
       </div>
       <div class="header-meta">
-        <span class="version">Build v2.1</span>
+        <span class="version">Build v2.3</span>
         <span class="notice-badge">純本機運算 · 無外部帳號權限</span>
       </div>
     </header>
@@ -1403,7 +1555,7 @@ td:first-child {
     <nav class="nav" aria-label="功能分頁">
       <button id="nav-exp-rebirth" class="tab-btn active" type="button" data-tab="exp-rebirth">經驗效益與轉生</button>
       <button id="nav-shop" class="tab-btn" type="button" data-tab="shop">RP 商店</button>
-      <button id="nav-skill" class="tab-btn" type="button" data-tab="skill">技能計算機</button>
+      <button id="nav-skill" class="tab-btn" type="button" data-tab="skill">技能</button>
       <button id="nav-pet-dice" class="tab-btn" type="button" data-tab="pet-dice">寵物骰子</button>
       <button id="nav-map" class="tab-btn" type="button" data-tab="map">地圖與路線查詢</button>
     </nav>
@@ -1726,125 +1878,246 @@ td:first-child {
         </div>
       </section>
 
-      <!-- 3. 技能計算機 -->
+      <!-- 3. 技能（含子分頁：技能計算機 / 技能抽抽模擬器） -->
       <section id="tab-skill" class="tab-panel" aria-labelledby="nav-skill">
         <div class="section-title">
           <div>
-            <h2>技能合成與抽取天數計算機</h2>
-            <p>
-              每次抽取各系（主動／被動／增益）均為 <b>1/3</b> 機率，每抽消耗 <b>20</b> 顆紅寶石。
-              系統依 <code>F→S (5合1)</code>、<code>S→SSS (4合1)</code>、<code>SSS→LLL (3合1)</code> 自動向上折算持有張數與達成目標所需天數。
-            </p>
+            <h2>技能系統</h2>
+            <p>切換「技能計算機」或「技能抽抽模擬器」，支援自動抽取升等與 500 連抽模擬。</p>
           </div>
         </div>
 
-        <div class="card calc-card">
-          <div class="fields fields-4">
-            <div class="field">
-              <label for="skDrawLevel">目前技能抽取等級 (Lv. 1 ~ 12)</label>
-              <input id="skDrawLevel" type="number" min="1" max="12" value="12">
-            </div>
-            <div class="field">
-              <label for="skCdLevel">自動抽取 CD 減免等級 (0~10等，每等-30秒)</label>
-              <input id="skCdLevel" type="number" min="0" max="10" value="0">
-            </div>
-            <div class="field">
-              <label for="skRpAfk">每日掛機獲得紅寶石</label>
-              <input id="skRpAfk" type="number" min="0" step="1" value="0">
-            </div>
-            <div class="field">
-              <label for="skRpLogin">每日登入獎勵紅寶石（預設 1960，活動可改）</label>
-              <input id="skRpLogin" type="number" min="0" step="1" value="1960">
+        <div class="skill-subnav" role="tablist" aria-label="技能子分頁">
+          <button id="subtab-skill-calc" class="subtab-btn active" type="button" role="tab" aria-selected="true" data-skill-subtab="calc">技能計算機</button>
+          <button id="subtab-skill-gacha" class="subtab-btn" type="button" role="tab" aria-selected="false" data-skill-subtab="gacha">技能抽抽模擬器</button>
+        </div>
+
+        <!-- 子分頁 A：技能計算機 -->
+        <div id="skill-subpanel-calc" class="skill-subpanel active">
+          <div class="section-title">
+            <div>
+              <h3>技能合成與抽取天數計算機</h3>
+              <p>
+                每次抽取各系（主動／被動／增益）均為 <b>1/3</b> 機率，每抽消耗 <b>20</b> 顆紅寶石，且抽獎等級會隨累積抽取次數自動提升（升等後高階機率提高，達成速度加快）。
+                系統依 <code>F→S (5合1)</code>、<code>S→SSS (4合1)</code>、<code>SSS→LLL (3合1)</code> 自動向上折算持有張數與達成目標所需天數。
+              </p>
             </div>
           </div>
 
-          <div class="fields fields-4" style="margin-top:10px">
-            <div class="field">
-              <label for="skRpBoss">每日 BOSS 獎勵紅寶石</label>
-              <input id="skRpBoss" type="number" min="0" step="1" value="0">
+          <div class="card calc-card">
+            <div class="fields fields-4">
+              <div class="field">
+                <label for="skDrawLevel">目前技能抽取等級 (Lv. 1 ~ 12)</label>
+                <input id="skDrawLevel" type="number" min="1" max="12" value="1">
+                <div id="skNextLvHint" class="lv-next-hint">60 抽後升到 3 等</div>
+              </div>
+              <div class="field">
+                <label for="skCumulativeDraws">目前抽獎等級經驗值（累積抽數）</label>
+                <input id="skCumulativeDraws" type="number" min="0" step="1" value="0">
+                <div id="skRemainToNextHint" class="lv-next-hint">距離下一等還差 15 抽</div>
+              </div>
+              <div class="field">
+                <label for="skCdLevel">自動抽取 CD 減免等級 (0~10等，每等-30秒)</label>
+                <input id="skCdLevel" type="number" min="0" max="10" value="0">
+              </div>
+              <div class="field">
+                <label for="skRpLogin">每日登入獎勵紅寶石（預設 1960，活動可改）</label>
+                <input id="skRpLogin" type="number" min="0" step="1" value="1960">
+              </div>
             </div>
-            <div class="field">
-              <label for="skTargetCat">目標技能分類</label>
-              <select id="skTargetCat">
-                <option value="active">主動技能</option>
-                <option value="passive">被動技能</option>
-                <option value="buff">增益技能</option>
-                <option value="all">三系全達成</option>
-              </select>
+
+            <div class="fields fields-4" style="margin-top:10px">
+              <div class="field">
+                <label for="skRpAfk">每日掛機獲得紅寶石</label>
+                <input id="skRpAfk" type="number" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="skRpBoss">每日 BOSS 獎勵紅寶石</label>
+                <input id="skRpBoss" type="number" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="skTargetCat">目標技能分類</label>
+                <select id="skTargetCat">
+                  <option value="active">主動技能</option>
+                  <option value="passive">被動技能</option>
+                  <option value="buff">增益技能</option>
+                  <option value="all">三系全達成</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="skTargetTier">目標技能稀有度</label>
+                <select id="skTargetTier">
+                  <option value="SSS">SSS</option>
+                  <option value="L">L</option>
+                  <option value="LL">LL</option>
+                  <option value="LLL" selected>LLL</option>
+                </select>
+              </div>
             </div>
-            <div class="field">
-              <label for="skTargetTier">目標技能稀有度</label>
-              <select id="skTargetTier">
-                <option value="SSS">SSS</option>
-                <option value="L">L</option>
-                <option value="LL">LL</option>
-                <option value="LLL" selected>LLL</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="skTargetCount">目標數量（張）</label>
-              <input id="skTargetCount" type="number" min="1" step="1" value="1">
+
+            <div class="fields fields-4" style="margin-top:10px">
+              <div class="field">
+                <label for="skTargetCount">目標數量（張）</label>
+                <input id="skTargetCount" type="number" min="1" step="1" value="1">
+              </div>
+              <div class="field full" style="justify-content:flex-end">
+                <div class="toolbar" style="margin:0">
+                  <button id="skCalcBtn" class="btn primary" type="button">計算達成目標天數</button>
+                  <button id="skResetHoldingsBtn" class="btn danger" type="button">清空三系持有數量</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="toolbar" style="margin-bottom:0">
-            <button id="skCalcBtn" class="btn primary" type="button">計算達成目標天數</button>
-            <button id="skResetHoldingsBtn" class="btn danger" type="button">清空三系持有數量</button>
+          <div class="kpi-strip" style="margin-top:12px">
+            <div class="card kpi"><div class="klabel">每日固定自動抽取</div><div id="skOutAutoDraw" class="kval">-</div></div>
+            <div class="card kpi"><div class="klabel">每日紅寶石可抽數</div><div id="skOutRpDraw" class="kval">-</div></div>
+            <div class="card kpi"><div class="klabel">每日總抽取次數</div><div id="skOutTotalDraw" class="kval">-</div></div>
+            <div class="card kpi"><div class="klabel">預估達成目標天數</div><div id="skOutDays" class="kval" style="color:var(--gold)">-</div></div>
+          </div>
+
+          <h3 class="sub-heading">一、目標達成進度明細（含逐日自動升等加速）</h3>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>技能分類</th>
+                    <th>目前合成後持有</th>
+                    <th>等效 F 張數進度</th>
+                    <th>完成度</th>
+                    <th>預估所需抽數（含升等）</th>
+                    <th>預估所需天數</th>
+                  </tr>
+                </thead>
+                <tbody id="skResultBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">二、技能抽取等級升等門檻對照</h3>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>升等區間</th>
+                    <th>1→2</th>
+                    <th>2→3</th>
+                    <th>3→4</th>
+                    <th>4→5</th>
+                    <th>5→6</th>
+                    <th>6→7</th>
+                    <th>7→8</th>
+                    <th>8→9</th>
+                    <th>9→10</th>
+                    <th>10→11</th>
+                    <th>11→12</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>累積抽數門檻</b></td>
+                    <td>15</td>
+                    <td>60</td>
+                    <td>300</td>
+                    <td>1,500</td>
+                    <td>5,000</td>
+                    <td>10,000</td>
+                    <td>20,000</td>
+                    <td>40,000</td>
+                    <td>80,000</td>
+                    <td>150,000</td>
+                    <td>300,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">三、各系目前持有技能數量（F ~ LLL）</h3>
+          <div id="skillCatGrid" class="skill-cat-grid"></div>
+
+          <h3 class="sub-heading">四、技能抽取等級機率對照表（Lv. 1 ~ 12）</h3>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>抽獎等級</th>
+                    <th>F</th>
+                    <th>E</th>
+                    <th>D</th>
+                    <th>C</th>
+                    <th>B</th>
+                    <th>A</th>
+                    <th>S</th>
+                    <th>SS</th>
+                    <th>SSS</th>
+                    <th>L</th>
+                    <th>LL</th>
+                    <th>LLL</th>
+                  </tr>
+                </thead>
+                <tbody id="skillRateTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <div class="kpi-strip" style="margin-top:12px">
-          <div class="card kpi"><div class="klabel">每日固定自動抽取</div><div id="skOutAutoDraw" class="kval">-</div></div>
-          <div class="card kpi"><div class="klabel">每日紅寶石可抽數</div><div id="skOutRpDraw" class="kval">-</div></div>
-          <div class="card kpi"><div class="klabel">每日總抽取次數</div><div id="skOutTotalDraw" class="kval">-</div></div>
-          <div class="card kpi"><div class="klabel">預估達成目標天數</div><div id="skOutDays" class="kval" style="color:var(--gold)">-</div></div>
-        </div>
-
-        <h3 class="sub-heading">一、目標達成進度明細</h3>
-        <div class="card table-card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>技能分類</th>
-                  <th>目前合成後持有</th>
-                  <th>等效 F 張數進度</th>
-                  <th>完成度</th>
-                  <th>期望還需抽數</th>
-                  <th>預估所需天數</th>
-                </tr>
-              </thead>
-              <tbody id="skResultBody"></tbody>
-            </table>
+        <!-- 子分頁 B：技能抽抽模擬器 -->
+        <div id="skill-subpanel-gacha" class="skill-subpanel">
+          <div class="section-title">
+            <div>
+              <h3>技能抽抽模擬器（500 連抽）</h3>
+              <p>
+                選定職業（戰士 Warrior、法師 Mage、弓箭手 Bowman、盜賊 Thief）後，每次抽取以公平 <b>1/3</b> 機率抽出該職業主動技能、全職業共通被動技能或全職業共通增益技能，再依抽獎等級機率決定稀有度。
+              </p>
+            </div>
           </div>
-        </div>
 
-        <h3 class="sub-heading">二、各系目前持有技能數量（F ~ LLL）</h3>
-        <div id="skillCatGrid" class="skill-cat-grid"></div>
+          <div class="summary">
+            <div class="card metric">
+              <div class="label">累積抽抽次數</div>
+              <div id="gachaTotalDraws" class="number">0 次</div>
+            </div>
+            <div class="card metric">
+              <div class="label">累積抽到的技能數量</div>
+              <div id="gachaTotalSkills" class="number" style="color:var(--gold)">0 張</div>
+            </div>
+            <div class="card metric">
+              <div class="label">目前抽獎等級</div>
+              <div id="gachaCurrentLvDisp" class="number">Lv. 1</div>
+            </div>
+          </div>
 
-        <h3 class="sub-heading">三、技能抽取等級機率對照表（Lv. 1 ~ 12）</h3>
-        <div class="card table-card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>抽獎等級</th>
-                  <th>F</th>
-                  <th>E</th>
-                  <th>D</th>
-                  <th>C</th>
-                  <th>B</th>
-                  <th>A</th>
-                  <th>S</th>
-                  <th>SS</th>
-                  <th>SSS</th>
-                  <th>L</th>
-                  <th>LL</th>
-                  <th>LLL</th>
-                </tr>
-              </thead>
-              <tbody id="skillRateTableBody"></tbody>
-            </table>
+          <div class="card calc-card gacha-card">
+            <div class="fields fields-3">
+              <div class="field">
+                <label for="gachaDrawLevel">技能抽獎等級 (Lv. 1 ~ 12)</label>
+                <select id="gachaDrawLevel"></select>
+              </div>
+              <div class="field">
+                <label for="gachaJobSelect">選擇職業</label>
+                <select id="gachaJobSelect">
+                  <option value="Warrior">戰士 (Warrior)</option>
+                  <option value="Mage">法師 (Mage)</option>
+                  <option value="Bowman">弓箭手 (Bowman)</option>
+                  <option value="Thief">盜賊 (Thief)</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end">
+                <div class="toolbar" style="margin:0">
+                  <button id="gachaPull500Btn" class="btn primary" type="button">500 抽</button>
+                  <button id="gachaResetBtn" class="btn danger" type="button">重製</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-heading" style="margin-top:14px">S 級以上技能獲得紀錄</div>
+            <div id="gachaHighAlertBox" class="gacha-alert-box">
+              <span class="gacha-alert-empty">尚未抽到 S 級以上技能；抽到 S / SS / SSS / L / LL / LLL 時將於此顯示「獲得了 [稀有度] 等級技能。」。</span>
+            </div>
           </div>
         </div>
       </section>
@@ -1956,6 +2229,21 @@ td:first-child {
     </main>
   </div>
 
+  <!-- 召喚結果彈窗（500 抽） -->
+  <div id="gachaModalBackdrop" class="gacha-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gachaModalTitle">
+    <div class="gacha-modal">
+      <div id="gachaModalTitle" class="gacha-modal-banner">召喚結果</div>
+      <div id="gachaModalGrid" class="gacha-modal-body"></div>
+      <div class="gacha-modal-footer">
+        <button id="gachaModalConfirmBtn" class="btn primary" type="button">確認</button>
+        <button id="gachaModalAgainBtn" class="btn view-toggle" type="button">再次 500 抽</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+window.SKILL_ICONS_DATA = {};
+  </script>
   <script>
     window.RANSWORLD_DATA = {
       shop: {
@@ -11280,16 +11568,39 @@ td:first-child {
   });
 })();
 (function () {
-  const STORAGE_KEY = "ransworld_hub_skill_calc_v2";
+  const STORAGE_KEY = "ransworld_hub_skill_calc_v3";
+  const GACHA_STORAGE_KEY = "ransworld_hub_skill_gacha_v2";
   const TIERS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "L", "LL", "LLL"];
+  const HIGH_TIERS = new Set(["S", "SS", "SSS", "L", "LL", "LLL"]);
   const CATEGORIES = [
     { id: "active", name: "主動技能" },
     { id: "passive", name: "被動技能" },
     { id: "buff", name: "增益技能" }
   ];
+  const JOB_LABELS = {
+    Warrior: "戰士",
+    Mage: "法師",
+    Bowman: "弓箭手",
+    Thief: "盜賊"
+  };
 
   // 每升 1 階所需張數：F->E..A->S 為 5 張，S->SS..SS->SSS 為 4 張，SSS->L..LL->LLL 為 3 張
   const MERGE_COST_TO_NEXT = [5, 5, 5, 5, 5, 5, 4, 4, 3, 3, 3];
+
+  // 技能抽取等級累積次數門檻：1->2:15, 2->3:60, ..., 11->12:300000
+  const LEVEL_UP_THRESHOLDS = [
+    { fromLv: 1, toLv: 2, cumDraws: 15 },
+    { fromLv: 2, toLv: 3, cumDraws: 60 },
+    { fromLv: 3, toLv: 4, cumDraws: 300 },
+    { fromLv: 4, toLv: 5, cumDraws: 1500 },
+    { fromLv: 5, toLv: 6, cumDraws: 5000 },
+    { fromLv: 6, toLv: 7, cumDraws: 10000 },
+    { fromLv: 7, toLv: 8, cumDraws: 20000 },
+    { fromLv: 8, toLv: 9, cumDraws: 40000 },
+    { fromLv: 9, toLv: 10, cumDraws: 80000 },
+    { fromLv: 10, toLv: 11, cumDraws: 150000 },
+    { fromLv: 11, toLv: 12, cumDraws: 300000 }
+  ];
 
   // 技能抽取等級機率對照表 (Lv.1 ~ Lv.12，單位：%)
   const DRAW_RATES = {
@@ -11306,6 +11617,58 @@ td:first-child {
     11: [80,  11, 5,   2.6, 0.8, 0.35, 0.17, 0.05, 0.02,  0.008, 0.002, 0],
     12: [78,  12, 5.5, 2.9, 0.9, 0.4,  0.2,  0.06, 0.025, 0.011, 0.003, 0.001]
   };
+
+  function getNextLevelInfo(lv, cumDraws) {
+    const curLv = Math.min(12, Math.max(1, Math.floor(lv || 1)));
+    const expVal = Math.max(0, Math.floor(cumDraws || 0));
+    if (curLv >= 12) {
+      return {
+        isMax: true,
+        nextLv: 12,
+        threshold: 300000,
+        remaining: 0
+      };
+    }
+    const rule = LEVEL_UP_THRESHOLDS.find((r) => r.fromLv === curLv);
+    const threshold = rule ? rule.cumDraws : 300000;
+    const remaining = Math.max(0, threshold - expVal);
+    return {
+      isMax: false,
+      nextLv: curLv + 1,
+      threshold,
+      remaining
+    };
+  }
+
+  function resolveLevelByCumulativeDraws(startLv, startCumDraws, addedDraws) {
+    let lv = Math.min(12, Math.max(1, Math.floor(startLv || 1)));
+    const totalCum = Math.max(0, Math.floor(startCumDraws || 0)) + Math.max(0, addedDraws);
+    for (const item of LEVEL_UP_THRESHOLDS) {
+      if (totalCum >= item.cumDraws && item.toLv > lv) {
+        lv = item.toLv;
+      }
+    }
+    return lv;
+  }
+
+  function updateLevelHints() {
+    const lv = Math.min(12, Math.max(1, Math.floor(Number(document.getElementById("skDrawLevel").value) || 1)));
+    const cum = Math.max(0, Math.floor(Number(document.getElementById("skCumulativeDraws").value) || 0));
+    const nextHintEl = document.getElementById("skNextLvHint");
+    const remHintEl = document.getElementById("skRemainToNextHint");
+    const info = getNextLevelInfo(lv, cum);
+
+    if (nextHintEl) {
+      nextHintEl.textContent = info.isMax
+        ? "已達最高抽獎等級 Lv.12"
+        : `${info.threshold.toLocaleString("zh-Hant-TW")} 抽後升到 ${info.nextLv} 等`;
+    }
+    if (remHintEl) {
+      remHintEl.textContent = info.isMax
+        ? "已滿等"
+        : `距離升到 ${info.nextLv} 等還差 ${info.remaining.toLocaleString("zh-Hant-TW")} 抽`;
+    }
+  }
 
   function getFEquivalentWeights() {
     const weights = [1];
@@ -11328,6 +11691,26 @@ td:first-child {
   function saveState(state) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function loadGachaState() {
+    try {
+      const raw = localStorage.getItem(GACHA_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {
+      drawLevel: 1,
+      job: "Warrior",
+      totalDraws: 0,
+      totalSkills: 0,
+      highDrops: []
+    };
+  }
+
+  function saveGachaState(st) {
+    try {
+      localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(st));
     } catch (_) {}
   }
 
@@ -11380,6 +11763,7 @@ td:first-child {
 
     return {
       drawLevel: Math.min(12, Math.max(1, Math.floor(Number(document.getElementById("skDrawLevel").value) || 1))),
+      cumulativeDraws: Math.max(0, Math.floor(Number(document.getElementById("skCumulativeDraws").value) || 0)),
       cdLevel: Math.min(10, Math.max(0, Math.floor(Number(document.getElementById("skCdLevel").value) || 0))),
       rpAfk: Math.max(0, Number(document.getElementById("skRpAfk").value) || 0),
       rpLogin,
@@ -11394,9 +11778,11 @@ td:first-child {
   function applyStateToInputs(st) {
     if (!st) {
       document.getElementById("skRpLogin").value = "1960";
+      updateLevelHints();
       return;
     }
     if (st.drawLevel) document.getElementById("skDrawLevel").value = String(st.drawLevel);
+    if (st.cumulativeDraws !== undefined) document.getElementById("skCumulativeDraws").value = String(st.cumulativeDraws);
     if (st.cdLevel !== undefined) document.getElementById("skCdLevel").value = String(st.cdLevel);
     if (st.rpAfk !== undefined) document.getElementById("skRpAfk").value = String(st.rpAfk);
     document.getElementById("skRpLogin").value = st.rpLogin !== undefined ? String(st.rpLogin) : "1960";
@@ -11411,6 +11797,7 @@ td:first-child {
         if (v !== undefined) inp.value = String(v);
       });
     }
+    updateLevelHints();
   }
 
   function simulateMerge(catCounts) {
@@ -11424,7 +11811,53 @@ td:first-child {
     return arr;
   }
 
+  function getExpectedFPerSingleDraw(lv) {
+    const rates = DRAW_RATES[lv] || DRAW_RATES[1];
+    let expectedFPerCategoryDraw = 0;
+    for (let i = 0; i < TIERS.length; i += 1) {
+      expectedFPerCategoryDraw += (rates[i] / 100) * F_WEIGHTS[i];
+    }
+    return expectedFPerCategoryDraw / 3;
+  }
+
+  function estimateDrawsWithLevelUp(startLv, startCumDraws, missingF, drawsPerDay) {
+    if (missingF <= 0) {
+      return { drawsNeeded: 0, daysNeeded: 0, finalLv: startLv };
+    }
+    if (drawsPerDay <= 0) {
+      return { drawsNeeded: Infinity, daysNeeded: Infinity, finalLv: startLv };
+    }
+
+    let gainedF = 0;
+    let totalDrawsUsed = 0;
+    let daysUsed = 0;
+    const MAX_DAYS = 36500;
+
+    while (gainedF < missingF && daysUsed < MAX_DAYS) {
+      const curLvBefore = resolveLevelByCumulativeDraws(startLv, startCumDraws, totalDrawsUsed);
+      const ratePerDraw = Math.max(1e-9, getExpectedFPerSingleDraw(curLvBefore));
+      const stepDraws = Math.min(drawsPerDay, Math.max(0.01, (missingF - gainedF) / ratePerDraw));
+      const subSteps = 10;
+      const chunk = stepDraws / subSteps;
+      for (let s = 0; s < subSteps && gainedF < missingF; s += 1) {
+        const curLv = resolveLevelByCumulativeDraws(startLv, startCumDraws, totalDrawsUsed);
+        const fGain = chunk * getExpectedFPerSingleDraw(curLv);
+        gainedF += fGain;
+        totalDrawsUsed += chunk;
+      }
+      daysUsed += stepDraws / drawsPerDay;
+    }
+
+    const finalLv = resolveLevelByCumulativeDraws(startLv, startCumDraws, totalDrawsUsed);
+    return {
+      drawsNeeded: daysUsed >= MAX_DAYS && gainedF < missingF ? Infinity : Math.ceil(totalDrawsUsed),
+      daysNeeded: daysUsed >= MAX_DAYS && gainedF < missingF ? Infinity : daysUsed,
+      finalLv
+    };
+  }
+
   function calculateSkillPlan() {
+    updateLevelHints();
     const st = collectState();
     saveState(st);
 
@@ -11434,13 +11867,6 @@ td:first-child {
     const rpDrawsPerDay = totalDailyRp / 20;
     const totalDrawsPerDay = autoDrawsPerDay + rpDrawsPerDay;
 
-    const rates = DRAW_RATES[st.drawLevel] || DRAW_RATES[1];
-    let expectedFPerCategoryDraw = 0;
-    for (let i = 0; i < TIERS.length; i += 1) {
-      expectedFPerCategoryDraw += (rates[i] / 100) * F_WEIGHTS[i];
-    }
-    const expectedFPerSingleDraw = expectedFPerCategoryDraw / 3;
-
     const targetIdx = TIERS.indexOf(st.targetTier);
     const targetFNeededPerUnit = F_WEIGHTS[targetIdx];
     const totalTargetFRequired = st.targetCount * targetFNeededPerUnit;
@@ -11449,7 +11875,10 @@ td:first-child {
       ? CATEGORIES
       : CATEGORIES.filter((c) => c.id === st.targetCat);
 
-    let maxRemainingDraws = 0;
+    let maxDays = 0;
+    let maxDraws = 0;
+    let highestLv = st.drawLevel;
+
     const rowsHtml = catsToEval.map((cat) => {
       const mergedArr = simulateMerge(st.holdings[cat.id]);
       let ownedF = 0;
@@ -11459,14 +11888,15 @@ td:first-child {
 
       const pct = Math.min(100, (ownedF / totalTargetFRequired) * 100);
       const missingF = Math.max(0, totalTargetFRequired - ownedF);
-      const drawsNeeded = expectedFPerSingleDraw > 0 ? Math.ceil(missingF / expectedFPerSingleDraw) : Infinity;
-      if (Number.isFinite(drawsNeeded) && drawsNeeded > maxRemainingDraws) {
-        maxRemainingDraws = drawsNeeded;
-      }
+      const sim = estimateDrawsWithLevelUp(st.drawLevel, st.cumulativeDraws, missingF, totalDrawsPerDay);
 
-      const daysNeeded = totalDrawsPerDay > 0 && Number.isFinite(drawsNeeded)
-        ? drawsNeeded / totalDrawsPerDay
-        : Infinity;
+      if (Number.isFinite(sim.daysNeeded) && sim.daysNeeded > maxDays) {
+        maxDays = sim.daysNeeded;
+        maxDraws = sim.drawsNeeded;
+      }
+      if (sim.finalLv > highestLv) {
+        highestLv = sim.finalLv;
+      }
 
       const mergedTargetCount = mergedArr[targetIdx];
 
@@ -11476,33 +11906,246 @@ td:first-child {
           <td>${mergedTargetCount} / ${st.targetCount} 張</td>
           <td>${Math.round(ownedF).toLocaleString("zh-Hant-TW")} / ${Math.round(totalTargetFRequired).toLocaleString("zh-Hant-TW")} F</td>
           <td><b>${pct.toFixed(2)}%</b></td>
-          <td>${Number.isFinite(drawsNeeded) ? drawsNeeded.toLocaleString("zh-Hant-TW") : "∞"} 抽</td>
-          <td><b>${Number.isFinite(daysNeeded) ? `${daysNeeded.toFixed(1)} 天` : "無法達成"}</b></td>
+          <td>${Number.isFinite(sim.drawsNeeded) ? `${sim.drawsNeeded.toLocaleString("zh-Hant-TW")} 抽（預估至 Lv.${sim.finalLv}）` : "∞"}</td>
+          <td><b>${Number.isFinite(sim.daysNeeded) ? `${sim.daysNeeded.toFixed(1)} 天` : "無法達成"}</b></td>
         </tr>
       `;
     }).join("");
 
-    const finalDays = totalDrawsPerDay > 0 ? maxRemainingDraws / totalDrawsPerDay : Infinity;
-    const etaDate = Number.isFinite(finalDays)
-      ? new Date(Date.now() + finalDays * 86400 * 1000)
+    const etaDate = Number.isFinite(maxDays)
+      ? new Date(Date.now() + maxDays * 86400 * 1000)
       : null;
 
     document.getElementById("skOutAutoDraw").textContent = `${autoDrawsPerDay.toFixed(1)} 抽/天（每 ${cdSeconds} 秒）`;
     document.getElementById("skOutRpDraw").textContent = `${rpDrawsPerDay.toFixed(1)} 抽/天（${totalDailyRp.toLocaleString("zh-Hant-TW")} 石）`;
     document.getElementById("skOutTotalDraw").textContent = `${totalDrawsPerDay.toFixed(1)} 抽/天`;
-    document.getElementById("skOutDays").textContent = maxRemainingDraws === 0
+    document.getElementById("skOutDays").textContent = maxDraws === 0
       ? "已達成目標！"
-      : (Number.isFinite(finalDays)
-        ? `約 ${finalDays.toFixed(1)} 天（${etaDate.getFullYear()}-${String(etaDate.getMonth() + 1).padStart(2, "0")}-${String(etaDate.getDate()).padStart(2, "0")}）`
+      : (Number.isFinite(maxDays)
+        ? `約 ${maxDays.toFixed(1)} 天（${etaDate.getFullYear()}-${String(etaDate.getMonth() + 1).padStart(2, "0")}-${String(etaDate.getDate()).padStart(2, "0")}）`
         : "請輸入每日來源");
 
     document.getElementById("skResultBody").innerHTML = rowsHtml;
+  }
+
+  // === 技能子分頁切換與 500 抽模擬器 ===
+  let gachaState = loadGachaState();
+
+  function activateSkillSubtab(target) {
+    const btns = document.querySelectorAll("button[data-skill-subtab]");
+    btns.forEach((b) => b.classList.toggle("active", b.dataset.skillSubtab === target));
+    const calcPanel = document.getElementById("skill-subpanel-calc");
+    const gachaPanel = document.getElementById("skill-subpanel-gacha");
+    if (calcPanel) calcPanel.classList.toggle("active", target === "calc");
+    if (gachaPanel) gachaPanel.classList.toggle("active", target === "gacha");
+  }
+
+  function setupSkillSubtabs() {
+    const btns = document.querySelectorAll("button[data-skill-subtab]");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activateSkillSubtab(btn.dataset.skillSubtab);
+      });
+    });
+  }
+
+  function populateGachaLevelSelect() {
+    const sel = document.getElementById("gachaDrawLevel");
+    if (!sel) return;
+    sel.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
+      .map((lv) => `<option value="${lv}"${lv === gachaState.drawLevel ? " selected" : ""}>Lv. ${lv}</option>`)
+      .join("");
+    const jobSel = document.getElementById("gachaJobSelect");
+    if (jobSel && gachaState.job) {
+      jobSel.value = gachaState.job;
+    }
+  }
+
+  // 根據抽到的池類型與稀有度取得內嵌圖示
+  // 職業主動：icons_bordered_<Job>_<Tier>.png
+  // 全職業共通被動：buff_passive_new_被動_<Tier>.png
+  // 全職業共通增益：buff_passive_new_增益_<Tier>.png
+  function getSkillDropIconSrc(job, poolType, tier) {
+    const candidates = [];
+    if (poolType === "passive") {
+      candidates.push(`buff_passive_new_被動_${tier}.png`);
+    } else if (poolType === "buff") {
+      candidates.push(`buff_passive_new_增益_${tier}.png`);
+    } else {
+      candidates.push(`icons_bordered_${job}_${tier}.png`);
+    }
+    // 備援名稱搜尋
+    for (const key of candidates) {
+      if (window.SKILL_ICONS_DATA && window.SKILL_ICONS_DATA[key]) {
+        return window.SKILL_ICONS_DATA[key];
+      }
+    }
+    if (window.SKILL_ICONS_DATA) {
+      const suffix = `_${tier}.png`;
+      const prefix = poolType === "passive"
+        ? "被動_"
+        : (poolType === "buff" ? "增益_" : `${job}_`);
+      const foundKey = Object.keys(window.SKILL_ICONS_DATA).find(
+        (k) => k.includes(prefix) && k.endsWith(suffix)
+      );
+      if (foundKey) return window.SKILL_ICONS_DATA[foundKey];
+    }
+    return `./SkillData/${candidates[0]}`;
+  }
+
+  function pickTierByLevel(lv) {
+    const rates = DRAW_RATES[lv] || DRAW_RATES[1];
+    const r = Math.random() * 100;
+    let acc = 0;
+    for (let i = 0; i < TIERS.length; i += 1) {
+      acc += rates[i] || 0;
+      if (r < acc) return TIERS[i];
+    }
+    return "F";
+  }
+
+  // 主動／被動／增益 公平 1/3 機率
+  function pickPoolTypeOneThird() {
+    const r = Math.random();
+    if (r < 1 / 3) return "active";
+    if (r < 2 / 3) return "passive";
+    return "buff";
+  }
+
+  function renderGachaSummaryAndAlerts() {
+    const drawsEl = document.getElementById("gachaTotalDraws");
+    const skillsEl = document.getElementById("gachaTotalSkills");
+    const lvEl = document.getElementById("gachaCurrentLvDisp");
+    const alertBox = document.getElementById("gachaHighAlertBox");
+
+    if (drawsEl) drawsEl.textContent = `${gachaState.totalDraws.toLocaleString("zh-Hant-TW")} 次`;
+    if (skillsEl) skillsEl.textContent = `${gachaState.totalSkills.toLocaleString("zh-Hant-TW")} 張`;
+    if (lvEl) lvEl.textContent = `Lv. ${gachaState.drawLevel}`;
+
+    if (alertBox) {
+      if (!gachaState.highDrops || gachaState.highDrops.length === 0) {
+        alertBox.innerHTML = `<span class="gacha-alert-empty">尚未抽到 S 級以上技能；抽到 S / SS / SSS / L / LL / LLL 時將於此顯示「獲得了 [稀有度] 等級技能。」。</span>`;
+      } else {
+        const recent = gachaState.highDrops.slice(-80).reverse();
+        alertBox.innerHTML = recent
+          .map((item) => `<div class="gacha-alert-item">獲得了 [ ${item.tier} ] 等級技能。<span style="color:var(--muted);font-weight:500">（第 ${item.drawNo.toLocaleString("zh-Hant-TW")} 抽 · ${item.poolLabel || ""}）</span></div>`)
+          .join("");
+      }
+    }
+  }
+
+  function runPull500() {
+    const lvSel = document.getElementById("gachaDrawLevel");
+    const jobSel = document.getElementById("gachaJobSelect");
+    const lv = Math.min(12, Math.max(1, Number(lvSel ? lvSel.value : gachaState.drawLevel) || 1));
+    const job = jobSel ? jobSel.value : (gachaState.job || "Warrior");
+
+    gachaState.drawLevel = lv;
+    gachaState.job = job;
+
+    const dropMap = new Map();
+    const pullCount = 500;
+    const jobCn = JOB_LABELS[job] || job;
+
+    for (let i = 0; i < pullCount; i += 1) {
+      const poolType = pickPoolTypeOneThird();
+      const tier = pickTierByLevel(lv);
+      const poolLabel = poolType === "active"
+        ? `${jobCn}主動`
+        : (poolType === "passive" ? "共通被動" : "共通增益");
+      const mapKey = `${poolType}_${tier}`;
+
+      if (!dropMap.has(mapKey)) {
+        dropMap.set(mapKey, {
+          poolType,
+          poolLabel,
+          tier,
+          count: 0
+        });
+      }
+      dropMap.get(mapKey).count += 1;
+      gachaState.totalDraws += 1;
+      gachaState.totalSkills += 1;
+
+      if (HIGH_TIERS.has(tier)) {
+        gachaState.highDrops.push({
+          tier,
+          poolLabel,
+          drawNo: gachaState.totalDraws
+        });
+      }
+    }
+
+    saveGachaState(gachaState);
+    renderGachaSummaryAndAlerts();
+    openGachaModal(job, lv, Array.from(dropMap.values()));
+  }
+
+  function openGachaModal(job, lv, dropList) {
+    const backdrop = document.getElementById("gachaModalBackdrop");
+    const titleEl = document.getElementById("gachaModalTitle");
+    const gridEl = document.getElementById("gachaModalGrid");
+    if (!backdrop || !gridEl) return;
+
+    const jobCn = JOB_LABELS[job] || job;
+    if (titleEl) {
+      titleEl.textContent = `召喚結果 · ${jobCn}(${job}) Lv.${lv}`;
+    }
+
+    const poolOrder = { active: 0, passive: 1, buff: 2 };
+    const sorted = dropList.sort((a, b) => {
+      const tDiff = TIERS.indexOf(b.tier) - TIERS.indexOf(a.tier);
+      if (tDiff !== 0) return tDiff;
+      return (poolOrder[a.poolType] || 0) - (poolOrder[b.poolType] || 0);
+    });
+
+    gridEl.innerHTML = sorted.map((entry) => {
+      const isHigh = HIGH_TIERS.has(entry.tier);
+      const src = getSkillDropIconSrc(job, entry.poolType, entry.tier);
+      return `
+        <div class="gacha-drop-item${isHigh ? " is-high" : ""}">
+          <img src="${src}" alt="${entry.poolLabel} ${entry.tier}">
+          <span class="gacha-drop-cat">${entry.poolLabel}</span>
+          <span class="gacha-drop-tier tier-${entry.tier}">[ ${entry.tier} ]</span>
+          <span class="gacha-drop-qty">x ${entry.count.toLocaleString("zh-Hant-TW")}</span>
+        </div>
+      `;
+    }).join("");
+
+    backdrop.classList.add("open");
+  }
+
+  function closeGachaModal() {
+    const backdrop = document.getElementById("gachaModalBackdrop");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function resetGachaAll() {
+    gachaState = {
+      drawLevel: Number(document.getElementById("gachaDrawLevel").value) || 1,
+      job: document.getElementById("gachaJobSelect").value || "Warrior",
+      totalDraws: 0,
+      totalSkills: 0,
+      highDrops: []
+    };
+    saveGachaState(gachaState);
+    renderGachaSummaryAndAlerts();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     renderTierInputs();
     renderRateTable();
     applyStateToInputs(loadState());
+    setupSkillSubtabs();
+    populateGachaLevelSelect();
+    renderGachaSummaryAndAlerts();
+
+    const lvInp = document.getElementById("skDrawLevel");
+    const cumInp = document.getElementById("skCumulativeDraws");
+    if (lvInp) lvInp.addEventListener("input", updateLevelHints);
+    if (cumInp) cumInp.addEventListener("input", updateLevelHints);
 
     const calcBtn = document.getElementById("skCalcBtn");
     if (calcBtn) {
@@ -11519,9 +12162,46 @@ td:first-child {
       });
     }
 
+    const pull500Btn = document.getElementById("gachaPull500Btn");
+    if (pull500Btn) pull500Btn.addEventListener("click", runPull500);
+
+    const againBtn = document.getElementById("gachaModalAgainBtn");
+    if (againBtn) againBtn.addEventListener("click", runPull500);
+
+    const confirmBtn = document.getElementById("gachaModalConfirmBtn");
+    if (confirmBtn) confirmBtn.addEventListener("click", closeGachaModal);
+
+    const backdrop = document.getElementById("gachaModalBackdrop");
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeGachaModal();
+      });
+    }
+
+    const gachaResetBtn = document.getElementById("gachaResetBtn");
+    if (gachaResetBtn) gachaResetBtn.addEventListener("click", resetGachaAll);
+
+    const lvSel = document.getElementById("gachaDrawLevel");
+    if (lvSel) {
+      lvSel.addEventListener("change", () => {
+        gachaState.drawLevel = Number(lvSel.value) || 1;
+        saveGachaState(gachaState);
+        renderGachaSummaryAndAlerts();
+      });
+    }
+
+    const jobSel = document.getElementById("gachaJobSelect");
+    if (jobSel) {
+      jobSel.addEventListener("change", () => {
+        gachaState.job = jobSel.value;
+        saveGachaState(gachaState);
+      });
+    }
+
     calculateSkillPlan();
   });
 })();
+
 (function () {
   const PETS = [
     { id: "brown_pet", name: "褐色小狗／褐色小貓", bonusPct: 0, req: "初始基礎寵物" },
