@@ -2240,7 +2240,7 @@ td:first-child {
           <div>
             <h2>減傷越等與怪物推薦</h2>
             <p>
-              依據等差無視 % 與角色狀態（潛能線數、攻擊/魔攻、技能最高階級、累積 RP）估算可越等挑戰的怪物等級與推薦目標。
+              先整理職業、武器與技能階級設定；減傷與越等計算公式目前規劃中，尚未套用自動判定。
             </p>
           </div>
         </div>
@@ -2252,6 +2252,7 @@ td:first-child {
               <button id="drResetBtn" class="btn danger small-btn" type="button">重設參數</button>
             </div>
             <div class="fields">
+              <!-- 第一排：角色等級、等差無視 -->
               <div class="field">
                 <label for="drBaseLevel">角色等級</label>
                 <input id="drBaseLevel" type="number" min="1" max="400" value="250">
@@ -2260,58 +2261,38 @@ td:first-child {
                 <label for="drIgnorePct">等差無視 (%)</label>
                 <input id="drIgnorePct" type="number" min="0" max="100" step="0.1" value="40">
               </div>
-              <div class="field">
-                <label for="drLineMode">潛能線數</label>
-                <select id="drLineMode">
-                  <option value="3L">3L</option>
-                  <option value="2L">2L</option>
-                  <option value="none">無</option>
-                </select>
-              </div>
+
+              <!-- 第二排：職業、武器類型（已移除潛能） -->
               <div class="field">
                 <label for="drJob">職業</label>
                 <select id="drJob">
-                  <option value="法師">法師（算魔力）</option>
-                  <option value="盜賊">盜賊</option>
-                  <option value="神偷">神偷</option>
-                  <option value="弓手">弓手</option>
                   <option value="戰士">戰士</option>
+                  <option value="法師">法師</option>
+                  <option value="弓箭手">弓箭手</option>
+                  <option value="盜賊">盜賊</option>
                 </select>
               </div>
               <div class="field">
                 <label for="drWeapon">武器類型</label>
                 <select id="drWeapon">
-                  <option value="一般">一般</option>
-                  <option value="短刀">短刀</option>
-                  <option value="拳套">拳套</option>
-                  <option value="弩">弩</option>
-                  <option value="魔靈杖">魔靈杖</option>
+                  <option value="劍">劍</option>
                 </select>
               </div>
+
+              <!-- 第三排：最高技能等級、攻擊力/魔力 -->
               <div class="field">
-                <label for="drAttackPower">表攻 / 魔力</label>
-                <input id="drAttackPower" type="number" min="0" step="1" value="10000">
-              </div>
-              <div class="field">
-                <label for="drSkillMaxTier">技能最高階級</label>
+                <label for="drSkillMaxTier">最高技能等級</label>
                 <select id="drSkillMaxTier">
-                  <option value="LLL">LLL</option>
-                  <option value="LL">LL</option>
-                  <option value="L">L</option>
-                  <option value="SSS">SSS</option>
-                  <option value="SS">SS</option>
-                  <option value="S">S</option>
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="F">F</option>
+                  <option value="SSS以下">SSS以下</option>
+                  <option value="全SSS">全SSS</option>
+                  <option value="全L">全L</option>
+                  <option value="全LL">全LL</option>
+                  <option value="全LLL">全LLL</option>
                 </select>
               </div>
               <div class="field">
-                <label for="drAccumulatedRp">累積 RP</label>
-                <input id="drAccumulatedRp" type="number" min="0" step="1000" value="0">
+                <label id="drAttackLabel" for="drAttackPower">攻擊力</label>
+                <input id="drAttackPower" type="number" min="0" step="1" value="0" placeholder="輸入攻擊力數值">
               </div>
             </div>
 
@@ -2319,9 +2300,9 @@ td:first-child {
               <div class="dr-result-top">
                 <div>
                   <div class="klabel">預估可挑戰最高怪物等級</div>
-                  <div id="drOutGain" style="font-size:12px;color:var(--green);font-weight:700;margin-top:2px">+0 等</div>
+                  <div id="drOutGain" style="font-size:12px;color:var(--amber);font-weight:700;margin-top:2px">公式規劃中</div>
                 </div>
-                <div id="drOutMaxLv" class="dr-result-lv">Lv. 250</div>
+                <div id="drOutMaxLv" class="dr-result-lv" style="font-size:18px">待填入公式</div>
               </div>
               <div id="drOutBreakdown" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5"></div>
             </div>
@@ -2329,14 +2310,14 @@ td:first-child {
             <div class="dr-result-box">
               <div class="klabel">可擊殺最高怪物</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-                <b id="drBestMobName" style="font-size:15px">-</b>
+                <b id="drBestMobName" style="font-size:15px">公式規劃中</b>
                 <span id="drBestMobLv" class="tag-pill">Lv. -</span>
               </div>
               <div class="klabel" style="margin-top:10px">近階級推薦區間</div>
               <div id="drRangeTags" class="dr-tag-row"></div>
               <div class="klabel" style="margin-top:10px">下一階段目標</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-                <span id="drNextMobName" style="font-size:13px;font-weight:700">-</span>
+                <span id="drNextMobName" style="font-size:13px;font-weight:700">公式規劃中</span>
                 <span id="drNextMobLv" class="tag-pill alt">Lv. -</span>
               </div>
               <div id="drNextMobDiff" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
@@ -12808,31 +12789,212 @@ window.SKILL_ICONS_DATA = {};
   });
 })();
 (function () {
-  const STORAGE_KEY = "ransworld_hub_dr_guide_v1";
+  const STORAGE_KEY = "ransworld_hub_dr_guide_v2";
 
-  // 內建怪物清單（整理自地圖資料，含對應 asset 路徑）
-  const MONSTER_LIST = [{"name": "蝸牛", "level": 1, "asset": "asset_reference/monsters/리스항구_달팽이_1.png"}, {"name": "藍蝸牛", "level": 4, "asset": "asset_reference/monsters/리스항구_파란 달팽이_4.png"}, {"name": "孢子", "level": 7, "asset": "asset_reference/monsters/헤네시스_스포아_7.png"}, {"name": "紅蝸牛", "level": 10, "asset": "asset_reference/monsters/리스항구_빨간 달팽이_10.png"}, {"name": "木妖", "level": 13, "asset": "asset_reference/monsters/페리온_스텀프_13.png"}, {"name": "史萊姆", "level": 16, "asset": "asset_reference/monsters/리스항구_슬라임_16.png"}, {"name": "豬豬", "level": 19, "asset": "asset_reference/monsters/리스항구_돼지_19.png"}, {"name": "菇菇寶貝", "level": 22, "asset": "asset_reference/monsters/헤네시스_주황버섯_22.png"}, {"name": "黑木妖", "level": 25, "asset": "asset_reference/monsters/페리온_다크 스텀프_25.png"}, {"name": "緞帶肥肥", "level": 28, "asset": "asset_reference/monsters/리스항구_리본돼지_28.png"}, {"name": "章魚怪", "level": 31, "asset": "asset_reference/monsters/커닝시티-지하철_옥토퍼스_31.png"}, {"name": "綠菇菇", "level": 34, "asset": "asset_reference/monsters/헤네시스_초록버섯_34.png"}, {"name": "泡泡魚", "level": 37, "asset": "asset_reference/monsters/커닝시티-지하철_버블링_37.png"}, {"name": "斧木妖", "level": 40, "asset": "asset_reference/monsters/페리온_엑스텀프_40.png"}, {"name": "鬼木妖", "level": 43, "asset": "asset_reference/monsters/페리온_고스텀프_43.png"}, {"name": "藍菇菇", "level": 46, "asset": "asset_reference/monsters/헤네시스_파란버섯_46.png"}, {"name": "吸血蝙蝠", "level": 49, "asset": "asset_reference/monsters/커닝시티-지하철_스티지_49.png"}, {"name": "小青蛇", "level": 52, "asset": "asset_reference/monsters/커닝시티_주니어 네키_52.png"}, {"name": "刺菇菇", "level": 55, "asset": "asset_reference/monsters/헤네시스_뿔버섯_55.png"}, {"name": "黑斧木妖", "level": 58, "asset": "asset_reference/monsters/페리온_다크 엑스텀프_58.png"}, {"name": "木面具", "level": 61, "asset": "asset_reference/monsters/페리온_우드 마스크_61.png"}, {"name": "殭屍菇菇", "level": 64, "asset": "asset_reference/monsters/슬리피우드_좀비버섯_64.png"}, {"name": "石面具", "level": 67, "asset": "asset_reference/monsters/페리온_스톤 마스크_67.png"}, {"name": "野豬", "level": 70, "asset": "asset_reference/monsters/페리온_와일드보어_70.png"}, {"name": "邪眼", "level": 73, "asset": "asset_reference/monsters/슬리피우드_이블아이_73.png"}, {"name": "妖精", "level": 76, "asset": "asset_reference/monsters/헤네시스_페어리_76.png"}, {"name": "鱷魚", "level": 79, "asset": "asset_reference/monsters/커닝시티_리게이터_79.png"}, {"name": "火野豬", "level": 82, "asset": "asset_reference/monsters/페리온_파이어보어_82.png"}, {"name": "詛咒眼", "level": 85, "asset": "asset_reference/monsters/엘리니아_커즈아이_85.png"}, {"name": "小幽靈", "level": 88, "asset": "asset_reference/monsters/커닝시티-지하철_주니어 레이스_88.png"}, {"name": "小布基", "level": 91, "asset": "asset_reference/monsters/슬리피우드_주니어 부기_91.png"}, {"name": "魯賓", "level": 94, "asset": "asset_reference/monsters/커닝시티_루팡_94.png"}, {"name": "冷眼", "level": 97, "asset": "asset_reference/monsters/슬리피우드_콜드아이_97.png"}, {"name": "殭屍魯賓", "level": 100, "asset": "asset_reference/monsters/커닝시티_좀비루팡_100.png"}, {"name": "鋼鐵豬", "level": 103, "asset": "asset_reference/monsters/헤네시스_아이언 호그_103.png"}, {"name": "骷髏狗", "level": 106, "asset": "asset_reference/monsters/페리온_스켈독_106.png"}, {"name": "河童龍", "level": 109, "asset": "asset_reference/monsters/페리온_카파 드레이크_109.png"}, {"name": "鐵甲豬", "level": 112, "asset": "asset_reference/monsters/페리온_아이언보어_112.png"}, {"name": "木乃伊狗", "level": 115, "asset": "asset_reference/monsters/페리온_머미독_115.png"}, {"name": "幽靈", "level": 118, "asset": "asset_reference/monsters/커닝시티-지하철_레이스_118.png"}, {"name": "龍", "level": 121, "asset": "asset_reference/monsters/슬리피우드_드레이크_121.png"}, {"name": "大鱷魚", "level": 124, "asset": "asset_reference/monsters/커닝시티_크로코_124.png"}, {"name": "石頭人", "level": 127, "asset": "asset_reference/monsters/헤네시스_스톤골렘_127.png"}, {"name": "美樂蒂", "level": 130, "asset": "asset_reference/monsters/엘리니아_멜러디_130.png"}, {"name": "骷髏士兵", "level": 133, "asset": "asset_reference/monsters/페리온_스켈레톤 사병_133.png"}, {"name": "黑石頭人", "level": 136, "asset": "asset_reference/monsters/헤네시스_다크 스톤골렘_136.png"}, {"name": "混合石頭人", "level": 139, "asset": "asset_reference/monsters/헤네시스_믹스골렘_139.png"}, {"name": "紅龍", "level": 142, "asset": "asset_reference/monsters/페리온_레드 드레이크_142.png"}, {"name": "野卡戈", "level": 145, "asset": "asset_reference/monsters/슬리피우드_와일드카고_145.png"}, {"name": "骷髏軍官", "level": 148, "asset": "asset_reference/monsters/페리온_스켈레톤 장교_148.png"}, {"name": "冰龍", "level": 151, "asset": "슬리피우드_아이스 드레이크_151.png"}, {"name": "黑龍", "level": 154, "asset": "슬리피우드_다크 드레이크_154.png"}, {"name": "塔洛馬西斯", "level": 157, "asset": "asset_reference/monsters/슬리피우드_타우로마시스_157.png"}, {"name": "骷髏指揮官", "level": 160, "asset": "asset_reference/monsters/페리온_스켈레톤 지휘관_160.png"}, {"name": "塔洛斯皮爾", "level": 163, "asset": "asset_reference/monsters/슬리피우드_타우로스피어_163.png"}, {"name": "小石球", "level": 166, "asset": "asset_reference/monsters/오르비스-오르비스탑_주니어 스톤볼_166.png"}, {"name": "石球", "level": 169, "asset": "asset_reference/monsters/오르비스-오르비스탑_스톤볼_169.png"}, {"name": "冰石球", "level": 172, "asset": "asset_reference/monsters/오르비스-오르비스탑_아이스 스톤볼_172.png"}, {"name": "火石球", "level": 175, "asset": "asset_reference/monsters/오르비스-오르비스탑_파이어 스톤볼_175.png"}, {"name": "莉蒂", "level": 178, "asset": "asset_reference/monsters/오르비스-오르비스탑_리티_178.png"}, {"name": "小賽利恩", "level": 181, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 샐리온_181.png"}, {"name": "小萊歐納", "level": 184, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 라이오너_184.png"}, {"name": "小格魯賓", "level": 187, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 그류핀_187.png"}, {"name": "黑莉蒂", "level": 190, "asset": "asset_reference/monsters/오르비스-오르비스탑_다크 리티_190.png"}, {"name": "星精靈", "level": 193, "asset": "asset_reference/monsters/오르비스-하늘공원_스타픽시_193.png"}, {"name": "小企鵝", "level": 196, "asset": "asset_reference/monsters/오르비스-오르비스탑_주니어 페페_196.png"}, {"name": "月精靈", "level": 199, "asset": "asset_reference/monsters/오르비스-하늘공원_루나픽시_199.png"}, {"name": "光精靈", "level": 202, "asset": "asset_reference/monsters/오르비스-하늘공원_러스터픽시_202.png"}, {"name": "賽利恩", "level": 205, "asset": "asset_reference/monsters/오르비스-하늘공원_샐리온_205.png"}, {"name": "萊歐納", "level": 208, "asset": "asset_reference/monsters/오르비스-하늘공원_라이오너_208.png"}, {"name": "格魯賓", "level": 211, "asset": "asset_reference/monsters/오르비스-하늘공원_그류핀_211.png"}, {"name": "小魯伊內爾", "level": 214, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 루이넬_214.png"}, {"name": "魯伊內爾", "level": 217, "asset": "asset_reference/monsters/오르비스-하늘공원_루이넬_217.png"}, {"name": "白沙兔", "level": 220, "asset": "asset_reference/monsters/아리안트_흰 모래토끼_220.png"}, {"name": "褐沙兔", "level": 223, "asset": "asset_reference/monsters/아리안트_갈색 모래토끼_223.png"}, {"name": "小仙人掌", "level": 226, "asset": "asset_reference/monsters/아리안트_주니어 카투스_226.png"}, {"name": "貝拉莫亞", "level": 229, "asset": "asset_reference/monsters/아리안트_벨라모아_229.png"}, {"name": "沙鼴鼠", "level": 232, "asset": "asset_reference/monsters/아리안트_모래 두더지_232.png"}, {"name": "耳罩皺褶蜥", "level": 235, "asset": "asset_reference/monsters/아리안트_귀마개 프릴드_235.png"}, {"name": "仙人掌", "level": 238, "asset": "asset_reference/monsters/아리안트_카투스_238.png"}, {"name": "圍巾皺褶蜥", "level": 241, "asset": "asset_reference/monsters/아리안트_목도리 프릴드_241.png"}, {"name": "皇家仙人掌", "level": 244, "asset": "asset_reference/monsters/아리안트_로얄 카투스_244.png"}, {"name": "米歐貓", "level": 247, "asset": "asset_reference/monsters/아리안트_미요캐츠_247.png"}, {"name": "蠍子", "level": 250, "asset": "asset_reference/monsters/아리안트_스콜피언_250.png"}, {"name": "奇歐", "level": 253, "asset": "asset_reference/monsters/아리안트_키요_253.png"}, {"name": "沙漠矮人", "level": 256, "asset": "asset_reference/monsters/아리안트_모래난쟁이_256.png"}, {"name": "紅沙漠矮人", "level": 259, "asset": "asset_reference/monsters/아리안트_붉은 모래난쟁이_259.png"}, {"name": "沙漠巨人", "level": 262, "asset": "asset_reference/monsters/아리안트_모래거인_262.png"}, {"name": "方塊史萊姆", "level": 265, "asset": "asset_reference/monsters/마가티아_큐브슬라임_265.png"}, {"name": "魯莫", "level": 268, "asset": "asset_reference/monsters/마가티아_루모_268.png"}, {"name": "三重魯莫", "level": 271, "asset": "asset_reference/monsters/마가티아_트리플 루모_271.png"}, {"name": "鋼鐵穆泰", "level": 274, "asset": "asset_reference/monsters/마가티아_아이언 뮤테_274.png"}, {"name": "強化鋼鐵穆泰", "level": 277, "asset": "asset_reference/monsters/마가티아_강화된 아이언 뮤테_277.png"}, {"name": "秘銀穆泰", "level": 280, "asset": "asset_reference/monsters/마가티아_미스릴 뮤테_280.png"}, {"name": "強化秘銀穆泰", "level": 283, "asset": "asset_reference/monsters/마가티아_강화된 미스릴 뮤테_283.png"}, {"name": "羅伊德", "level": 286, "asset": "asset_reference/monsters/마가티아_로이드_286.png"}, {"name": "新型休洛伊德", "level": 289, "asset": "asset_reference/monsters/마가티아_네오 휴로이드_289.png"}, {"name": "荷蒙", "level": 292, "asset": "asset_reference/monsters/마가티아_호문_292.png"}, {"name": "賽提", "level": 295, "asset": "asset_reference/monsters/마가티아_사이티_295.png"}, {"name": "荷蒙庫魯", "level": 298, "asset": "asset_reference/monsters/마가티아_호문쿨루_298.png"}, {"name": "D.羅伊", "level": 301, "asset": "asset_reference/monsters/마가티아_D.로이_301.png"}, {"name": "荷蒙斯庫勒", "level": 304, "asset": "asset_reference/monsters/마가티아_호문스큘러_304.png"}, {"name": "小雪毛怪人", "level": 309, "asset": "asset_reference/monsters/엘나스_주니어 예티_309.png"}, {"name": "赫克特", "level": 313, "asset": "asset_reference/monsters/엘나스_헥터_313.png"}, {"name": "黑小雪毛怪人", "level": 318, "asset": "asset_reference/monsters/엘나스_다크 주니어 예티_318.png"}, {"name": "白牙", "level": 322, "asset": "asset_reference/monsters/엘나스_화이트팽_322.png"}, {"name": "企鵝", "level": 327, "asset": "asset_reference/monsters/엘나스_페페_327.png"}, {"name": "黑企鵝", "level": 331, "asset": "asset_reference/monsters/엘나스_다크 페페_331.png"}, {"name": "雪毛怪人", "level": 336, "asset": "asset_reference/monsters/엘나스_예티_336.png"}, {"name": "黑雪毛怪人", "level": 340, "asset": "asset_reference/monsters/엘나스_다크 예티_340.png"}, {"name": "狼人", "level": 345, "asset": "asset_reference/monsters/엘나스_웨어울프_345.png"}, {"name": "雪毛怪人與企鵝", "level": 349, "asset": "asset_reference/monsters/엘나스_예티와 페페_349.png"}, {"name": "黑雪毛怪人與企鵝", "level": 354, "asset": "asset_reference/monsters/엘나스_다크 예티와 페페_354.png"}, {"name": "萊肯斯洛普", "level": 358, "asset": "asset_reference/monsters/엘나스_라이칸스로프_358.png"}, {"name": "雪山魔女", "level": 363, "asset": "asset_reference/monsters/엘나스_설산의 마녀_363.png"}, {"name": "苦力殭屍", "level": 367, "asset": "asset_reference/monsters/폐광_쿨리 좀비_367.png"}, {"name": "飛眼", "level": 372, "asset": "asset_reference/monsters/폐광_플라이아이_372.png"}, {"name": "礦工殭屍", "level": 376, "asset": "asset_reference/monsters/폐광_마이너 좀비_376.png"}, {"name": "小鬥牛犬", "level": 381, "asset": "asset_reference/monsters/폐광_주니어 불독_381.png"}, {"name": "火焰炸彈", "level": 385, "asset": "asset_reference/monsters/폐광_파이어봄_385.png"}, {"name": "鬥牛犬", "level": 390, "asset": "asset_reference/monsters/폐광_불독_390.png"}, {"name": "火焰犬", "level": 394, "asset": "asset_reference/monsters/폐광_파이어독_394.png"}, {"name": "棕泰迪", "level": 400, "asset": "asset_reference/monsters/루디브리엄_브라운테니_400.png"}, {"name": "拉茲", "level": 406, "asset": "asset_reference/monsters/루디브리엄_라츠_406.png"}, {"name": "敲鼓兔", "level": 412, "asset": "asset_reference/monsters/루디브리엄_북치는 토끼_412.png"}, {"name": "啾啾", "level": 418, "asset": "asset_reference/monsters/루디브리엄_처프_418.png"}, {"name": "鴨鴨家族", "level": 424, "asset": "asset_reference/monsters/루디브리엄_더키 패밀리_424.png"}, {"name": "粉紅泰迪", "level": 430, "asset": "asset_reference/monsters/루디브리엄_핑크테니_430.png"}, {"name": "黑拉茲", "level": 436, "asset": "asset_reference/monsters/루디브리엄_블랙 라츠_436.png"}, {"name": "奇克劍士", "level": 442, "asset": "asset_reference/monsters/루디브리엄_치크세이버_442.png"}, {"name": "熊貓泰迪", "level": 448, "asset": "asset_reference/monsters/루디브리엄_팬더테니_448.png"}, {"name": "粉紅劍士", "level": 454, "asset": "asset_reference/monsters/루디브리엄_핑크세이버_454.png"}, {"name": "玩具木馬", "level": 460, "asset": "asset_reference/monsters/루디브리엄_장난감 목마_460.png"}, {"name": "積木佛斯", "level": 468, "asset": "asset_reference/monsters/루디브리엄_블록퍼스_468.png"}, {"name": "天空劍士", "level": 475, "asset": "asset_reference/monsters/루디브리엄_스카이세이버_475.png"}, {"name": "積木佛斯王", "level": 483, "asset": "asset_reference/monsters/루디브리엄_킹 블록퍼스_483.png"}, {"name": "特威特", "level": 490, "asset": "asset_reference/monsters/루디브리엄_트위터_490.png"}, {"name": "機器玩具", "level": 498, "asset": "asset_reference/monsters/루디브리엄_로보토이_498.png"}, {"name": "積木魔偶", "level": 505, "asset": "asset_reference/monsters/루디브리엄_블록골렘_505.png"}, {"name": "機器大師", "level": 513, "asset": "asset_reference/monsters/루디브리엄_마스터 로보_513.png"}, {"name": "積木魔偶王", "level": 520, "asset": "asset_reference/monsters/루디브리엄_킹 블록골렘_520.png"}, {"name": "提基", "level": 529, "asset": "asset_reference/monsters/루디브리엄_티키_529.png"}, {"name": "克羅諾斯", "level": 538, "asset": "asset_reference/monsters/루디브리엄_크로노스_538.png"}, {"name": "滴答", "level": 547, "asset": "asset_reference/monsters/루디브리엄_틱톡_547.png"}, {"name": "小隊克羅諾斯", "level": 556, "asset": "asset_reference/monsters/루디브리엄_플래툰 크로노스_556.png"}, {"name": "克羅諾斯大師", "level": 565, "asset": "asset_reference/monsters/루디브리엄_마스터 크로노스_565.png"}, {"name": "巴比", "level": 576, "asset": "asset_reference/monsters/루디브리엄_버피_576.png"}, {"name": "靈魂泰迪", "level": 586, "asset": "asset_reference/monsters/루디브리엄_소울테니_586.png"}, {"name": "憤怒巴比", "level": 597, "asset": "asset_reference/monsters/루디브리엄_레이지 버피_597.png"}, {"name": "靈魂泰迪大師", "level": 607, "asset": "asset_reference/monsters/루디브리엄_마스터 소울테니_607.png"}, {"name": "布豐", "level": 618, "asset": "asset_reference/monsters/루디브리엄_버푼_618.png"}, {"name": "克拉克", "level": 628, "asset": "asset_reference/monsters/루디브리엄_클라크_628.png"}, {"name": "深層布豐", "level": 639, "asset": "asset_reference/monsters/루디브리엄_딥 버푼_639.png"}, {"name": "黑克拉克", "level": 649, "asset": "asset_reference/monsters/루디브리엄_다크 클라크_649.png"}];
+  const WEAPON_OPTIONS_BY_JOB = {
+    "戰士": ["劍", "槌/棍", "槍/矛"],
+    "法師": ["法杖"],
+    "弓箭手": ["弓", "弩"],
+    "盜賊": ["短劍", "拳套"]
+  };
 
-  // 修正後實測參考樣本（含修正神偷表攻 10,456 / 怪物 Lv.265）
   const DEFAULT_STATE = {
     baseLevel: 250,
     ignorePct: 40,
-    lineMode: "3L", // "none" | "2L" | "3L"
-    job: "法師",
-    weapon: "一般",
-    attackPower: 10000,
-    skillMaxTier: "LLL",
-    accumulatedRp: 0,
-    filterMode: "all", // "all" | "match"
+    job: "戰士",
+    weapon: "劍",
+    skillMaxTier: "SSS以下",
+    attackPower: 0,
+    filterMode: "all",
     search: ""
   };
+
+  const MONSTER_LIST = [
+    {"name": "蝸牛", "level": 1, "asset": "asset_reference/monsters/리스항구_달팽이_1.png"},
+    {"name": "藍蝸牛", "level": 4, "asset": "asset_reference/monsters/리스항구_파란 달팽이_4.png"},
+    {"name": "孢子", "level": 7, "asset": "asset_reference/monsters/헤네시스_스포아_7.png"},
+    {"name": "紅蝸牛", "level": 10, "asset": "asset_reference/monsters/리스항구_빨간 달팽이_10.png"},
+    {"name": "木妖", "level": 13, "asset": "asset_reference/monsters/페리온_스텀프_13.png"},
+    {"name": "史萊姆", "level": 16, "asset": "asset_reference/monsters/리스항구_슬라임_16.png"},
+    {"name": "豬豬", "level": 19, "asset": "asset_reference/monsters/리스항구_돼지_19.png"},
+    {"name": "菇菇寶貝", "level": 22, "asset": "asset_reference/monsters/헤네시스_주황버섯_22.png"},
+    {"name": "黑木妖", "level": 25, "asset": "asset_reference/monsters/페리온_다크 스텀프_25.png"},
+    {"name": "緞帶肥肥", "level": 28, "asset": "asset_reference/monsters/리스항구_리본돼지_28.png"},
+    {"name": "章魚怪", "level": 31, "asset": "asset_reference/monsters/커닝시티-지하철_옥토퍼스_31.png"},
+    {"name": "綠菇菇", "level": 34, "asset": "asset_reference/monsters/헤네시스_초록버섯_34.png"},
+    {"name": "泡泡魚", "level": 37, "asset": "asset_reference/monsters/커닝시티-지하철_버블링_37.png"},
+    {"name": "斧木妖", "level": 40, "asset": "asset_reference/monsters/페리온_엑스텀프_40.png"},
+    {"name": "鬼木妖", "level": 43, "asset": "asset_reference/monsters/페리온_고스텀프_43.png"},
+    {"name": "藍菇菇", "level": 46, "asset": "asset_reference/monsters/헤네시스_파란버섯_46.png"},
+    {"name": "吸血蝙蝠", "level": 49, "asset": "asset_reference/monsters/커닝시티-지하철_스티지_49.png"},
+    {"name": "小青蛇", "level": 52, "asset": "asset_reference/monsters/커닝시티_주니어 네키_52.png"},
+    {"name": "刺菇菇", "level": 55, "asset": "asset_reference/monsters/헤네시스_뿔버섯_55.png"},
+    {"name": "黑斧木妖", "level": 58, "asset": "asset_reference/monsters/페리온_다크 엑스텀프_58.png"},
+    {"name": "木面具", "level": 61, "asset": "asset_reference/monsters/페리온_우드 마스크_61.png"},
+    {"name": "殭屍菇菇", "level": 64, "asset": "asset_reference/monsters/슬리피우드_좀비버섯_64.png"},
+    {"name": "石面具", "level": 67, "asset": "asset_reference/monsters/페리온_스톤 마스크_67.png"},
+    {"name": "野豬", "level": 70, "asset": "asset_reference/monsters/페리온_와일드보어_70.png"},
+    {"name": "邪眼", "level": 73, "asset": "asset_reference/monsters/슬리피우드_이블아이_73.png"},
+    {"name": "妖精", "level": 76, "asset": "asset_reference/monsters/헤네시스_페어리_76.png"},
+    {"name": "鱷魚", "level": 79, "asset": "asset_reference/monsters/커닝시티_리게이터_79.png"},
+    {"name": "火野豬", "level": 82, "asset": "asset_reference/monsters/페리온_파이어보어_82.png"},
+    {"name": "詛咒眼", "level": 85, "asset": "asset_reference/monsters/엘리니아_커즈아이_85.png"},
+    {"name": "小幽靈", "level": 88, "asset": "asset_reference/monsters/커닝시티-지하철_주니어 레이스_88.png"},
+    {"name": "小布基", "level": 91, "asset": "asset_reference/monsters/슬리피우드_주니어 부기_91.png"},
+    {"name": "魯賓", "level": 94, "asset": "asset_reference/monsters/커닝시티_루팡_94.png"},
+    {"name": "冷眼", "level": 97, "asset": "asset_reference/monsters/슬리피우드_콜드아이_97.png"},
+    {"name": "殭屍魯賓", "level": 100, "asset": "asset_reference/monsters/커닝시티_좀비루팡_100.png"},
+    {"name": "鋼鐵豬", "level": 103, "asset": "asset_reference/monsters/헤네시스_아이언 호그_103.png"},
+    {"name": "骷髏狗", "level": 106, "asset": "asset_reference/monsters/페리온_스켈독_106.png"},
+    {"name": "河童龍", "level": 109, "asset": "asset_reference/monsters/페리온_카파 드레이크_109.png"},
+    {"name": "鐵甲豬", "level": 112, "asset": "asset_reference/monsters/페리온_아이언보어_112.png"},
+    {"name": "木乃伊狗", "level": 115, "asset": "asset_reference/monsters/페리온_머미독_115.png"},
+    {"name": "幽靈", "level": 118, "asset": "asset_reference/monsters/커닝시티-지하철_레이스_118.png"},
+    {"name": "龍", "level": 121, "asset": "asset_reference/monsters/슬리피우드_드레이크_121.png"},
+    {"name": "大鱷魚", "level": 124, "asset": "asset_reference/monsters/커닝시티_크로코_124.png"},
+    {"name": "石頭人", "level": 127, "asset": "asset_reference/monsters/헤네시스_스톤골렘_127.png"},
+    {"name": "美樂蒂", "level": 130, "asset": "asset_reference/monsters/엘리니아_멜러디_130.png"},
+    {"name": "骷髏士兵", "level": 133, "asset": "asset_reference/monsters/페리온_스켈레톤 사병_133.png"},
+    {"name": "黑石頭人", "level": 136, "asset": "asset_reference/monsters/헤네시스_다크 스톤골렘_136.png"},
+    {"name": "混合石頭人", "level": 139, "asset": "asset_reference/monsters/헤네시스_믹스골렘_139.png"},
+    {"name": "紅龍", "level": 142, "asset": "asset_reference/monsters/페리온_레드 드레이크_142.png"},
+    {"name": "野卡戈", "level": 145, "asset": "asset_reference/monsters/슬리피우드_와일드카고_145.png"},
+    {"name": "骷髏軍官", "level": 148, "asset": "asset_reference/monsters/페리온_스켈레톤 장교_148.png"},
+    {"name": "冰龍", "level": 151, "asset": "asset_reference/monsters/슬리피우드_아이스 드레이크_151.png"},
+    {"name": "黑龍", "level": 154, "asset": "asset_reference/monsters/슬리피우드_다크 드레이크_154.png"},
+    {"name": "塔洛馬西斯", "level": 157, "asset": "asset_reference/monsters/슬리피우드_타우로마시스_157.png"},
+    {"name": "骷髏指揮官", "level": 160, "asset": "asset_reference/monsters/페리온_스켈레톤 지휘관_160.png"},
+    {"name": "塔洛斯皮爾", "level": 163, "asset": "asset_reference/monsters/슬리피우드_타우로스피어_163.png"},
+    {"name": "小石球", "level": 166, "asset": "asset_reference/monsters/오르비스-오르비스탑_주니어 스톤볼_166.png"},
+    {"name": "石球", "level": 169, "asset": "asset_reference/monsters/오르비스-오르비스탑_스톤볼_169.png"},
+    {"name": "冰石球", "level": 172, "asset": "asset_reference/monsters/오르비스-오르비스탑_아이스 스톤볼_172.png"},
+    {"name": "火石球", "level": 175, "asset": "asset_reference/monsters/오르비스-오르비스탑_파이어 스톤볼_175.png"},
+    {"name": "莉蒂", "level": 178, "asset": "asset_reference/monsters/오르비스-오르비스탑_리티_178.png"},
+    {"name": "小賽利恩", "level": 181, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 샐리온_181.png"},
+    {"name": "小萊歐納", "level": 184, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 라이오너_184.png"},
+    {"name": "小格魯賓", "level": 187, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 그류핀_187.png"},
+    {"name": "黑莉蒂", "level": 190, "asset": "asset_reference/monsters/오르비스-오르비스탑_다크 리티_190.png"},
+    {"name": "星精靈", "level": 193, "asset": "asset_reference/monsters/오르비스-하늘공원_스타픽시_193.png"},
+    {"name": "小企鵝", "level": 196, "asset": "asset_reference/monsters/오르비스-오르비스탑_주니어 페페_196.png"},
+    {"name": "月精靈", "level": 199, "asset": "asset_reference/monsters/오르비스-하늘공원_루나픽시_199.png"},
+    {"name": "光精靈", "level": 202, "asset": "asset_reference/monsters/오르비스-하늘공원_러스터픽시_202.png"},
+    {"name": "賽利恩", "level": 205, "asset": "asset_reference/monsters/오르비스-하늘공원_샐리온_205.png"},
+    {"name": "萊歐納", "level": 208, "asset": "asset_reference/monsters/오르비스-하늘공원_라이오너_208.png"},
+    {"name": "格魯賓", "level": 211, "asset": "asset_reference/monsters/오르비스-하늘공원_그류핀_211.png"},
+    {"name": "小魯伊內爾", "level": 214, "asset": "asset_reference/monsters/오르비스-하늘공원_주니어 루이넬_214.png"},
+    {"name": "魯伊內爾", "level": 217, "asset": "asset_reference/monsters/오르비스-하늘공원_루이넬_217.png"},
+    {"name": "白沙兔", "level": 220, "asset": "asset_reference/monsters/아리안트_흰 모래토끼_220.png"},
+    {"name": "褐沙兔", "level": 223, "asset": "asset_reference/monsters/아리안트_갈색 모래토끼_223.png"},
+    {"name": "小仙人掌", "level": 226, "asset": "asset_reference/monsters/아리안트_주니어 카투스_226.png"},
+    {"name": "貝拉莫亞", "level": 229, "asset": "asset_reference/monsters/아리안트_벨라모아_229.png"},
+    {"name": "沙鼴鼠", "level": 232, "asset": "asset_reference/monsters/아리안트_모래 두더지_232.png"},
+    {"name": "耳罩皺褶蜥", "level": 235, "asset": "asset_reference/monsters/아리안트_귀마개 프릴드_235.png"},
+    {"name": "仙人掌", "level": 238, "asset": "asset_reference/monsters/아리안트_카투스_238.png"},
+    {"name": "圍巾皺褶蜥", "level": 241, "asset": "asset_reference/monsters/아리안트_목도리 프릴드_241.png"},
+    {"name": "皇家仙人掌", "level": 244, "asset": "asset_reference/monsters/아리안트_로얄 카투스_244.png"},
+    {"name": "米歐貓", "level": 247, "asset": "asset_reference/monsters/아리안트_미요캐츠_247.png"},
+    {"name": "蠍子", "level": 250, "asset": "asset_reference/monsters/아리안트_스콜피언_250.png"},
+    {"name": "奇歐", "level": 253, "asset": "asset_reference/monsters/아리안트_키요_253.png"},
+    {"name": "沙漠矮人", "level": 256, "asset": "asset_reference/monsters/아리안트_모래난쟁이_256.png"},
+    {"name": "紅沙漠矮人", "level": 259, "asset": "asset_reference/monsters/아리안트_붉은 모래난쟁이_259.png"},
+    {"name": "沙漠巨人", "level": 262, "asset": "asset_reference/monsters/아리안트_모래거인_262.png"},
+    {"name": "方塊史萊姆", "level": 265, "asset": "asset_reference/monsters/마가티아_큐브슬라임_265.png"},
+    {"name": "魯莫", "level": 268, "asset": "asset_reference/monsters/마가티아_루모_268.png"},
+    {"name": "三重魯莫", "level": 271, "asset": "asset_reference/monsters/마가티아_트리플 루모_271.png"},
+    {"name": "鋼鐵穆泰", "level": 274, "asset": "asset_reference/monsters/마가티아_아이언 뮤테_274.png"},
+    {"name": "強化鋼鐵穆泰", "level": 277, "asset": "asset_reference/monsters/마가티아_강화된 아이언 뮤테_277.png"},
+    {"name": "秘銀穆泰", "level": 280, "asset": "asset_reference/monsters/마가티아_미스릴 뮤테_280.png"},
+    {"name": "強化秘銀穆泰", "level": 283, "asset": "asset_reference/monsters/마가티아_강화된 미스릴 뮤테_283.png"},
+    {"name": "羅伊德", "level": 286, "asset": "asset_reference/monsters/마가티아_로이드_286.png"},
+    {"name": "新型休洛伊德", "level": 289, "asset": "asset_reference/monsters/마가티아_네오 휴로이드_289.png"},
+    {"name": "荷蒙", "level": 292, "asset": "asset_reference/monsters/마가티아_호문_292.png"},
+    {"name": "賽提", "level": 295, "asset": "asset_reference/monsters/마가티아_사이티_295.png"},
+    {"name": "荷蒙庫魯", "level": 298, "asset": "asset_reference/monsters/마가티아_호문쿨루_298.png"},
+    {"name": "D.羅伊", "level": 301, "asset": "asset_reference/monsters/마가티아_D.로이_301.png"},
+    {"name": "荷蒙斯庫勒", "level": 304, "asset": "asset_reference/monsters/마가티아_호문스큘러_304.png"},
+    {"name": "小雪毛怪人", "level": 309, "asset": "asset_reference/monsters/엘나스_주니어 예티_309.png"},
+    {"name": "赫克特", "level": 313, "asset": "asset_reference/monsters/엘나스_헥터_313.png"},
+    {"name": "黑小雪毛怪人", "level": 318, "asset": "asset_reference/monsters/엘나스_다크 주니어 예티_318.png"},
+    {"name": "白牙", "level": 322, "asset": "asset_reference/monsters/엘나스_화이트팽_322.png"},
+    {"name": "企鵝", "level": 327, "asset": "asset_reference/monsters/엘나스_페페_327.png"},
+    {"name": "黑企鵝", "level": 331, "asset": "asset_reference/monsters/엘나스_다크 페페_331.png"},
+    {"name": "雪毛怪人", "level": 336, "asset": "asset_reference/monsters/엘나스_예티_336.png"},
+    {"name": "黑雪毛怪人", "level": 340, "asset": "asset_reference/monsters/엘나스_다크 예티_340.png"},
+    {"name": "狼人", "level": 345, "asset": "asset_reference/monsters/엘나스_웨어울프_345.png"},
+    {"name": "雪毛怪人與企鵝", "level": 349, "asset": "asset_reference/monsters/엘나스_예티와 페페_349.png"},
+    {"name": "黑雪毛怪人與企鵝", "level": 354, "asset": "asset_reference/monsters/엘나스_다크 예티와 페페_354.png"},
+    {"name": "萊肯斯洛普", "level": 358, "asset": "asset_reference/monsters/엘나스_라이칸스로프_358.png"},
+    {"name": "雪山魔女", "level": 363, "asset": "asset_reference/monsters/엘나스_설산의 마녀_363.png"},
+    {"name": "苦力殭屍", "level": 367, "asset": "asset_reference/monsters/폐광_쿨리 좀비_367.png"},
+    {"name": "飛眼", "level": 372, "asset": "asset_reference/monsters/폐광_플라이아이_372.png"},
+    {"name": "礦工殭屍", "level": 376, "asset": "asset_reference/monsters/폐광_마이너 좀비_376.png"},
+    {"name": "小鬥牛犬", "level": 381, "asset": "asset_reference/monsters/폐광_주니어 불독_381.png"},
+    {"name": "火焰炸彈", "level": 385, "asset": "asset_reference/monsters/폐광_파이어봄_385.png"},
+    {"name": "鬥牛犬", "level": 390, "asset": "asset_reference/monsters/폐광_불독_390.png"},
+    {"name": "火焰犬", "level": 394, "asset": "asset_reference/monsters/폐광_파이어독_394.png"},
+    {"name": "棕泰迪", "level": 400, "asset": "asset_reference/monsters/루디브리엄_브라운테니_400.png"},
+    {"name": "拉茲", "level": 406, "asset": "asset_reference/monsters/루디브리엄_라츠_406.png"},
+    {"name": "敲鼓兔", "level": 412, "asset": "asset_reference/monsters/루디브리엄_북치는 토끼_412.png"},
+    {"name": "啾啾", "level": 418, "asset": "asset_reference/monsters/루디브리엄_처프_418.png"},
+    {"name": "鴨鴨家族", "level": 424, "asset": "asset_reference/monsters/루디브리엄_더키 패밀리_424.png"},
+    {"name": "粉紅泰迪", "level": 430, "asset": "asset_reference/monsters/루디브리엄_핑크테니_430.png"},
+    {"name": "黑拉茲", "level": 436, "asset": "asset_reference/monsters/루디브리엄_블랙 라츠_436.png"},
+    {"name": "奇克劍士", "level": 442, "asset": "asset_reference/monsters/루디브리엄_치크세이버_442.png"},
+    {"name": "熊貓泰迪", "level": 448, "asset": "asset_reference/monsters/루디브리엄_팬더테니_448.png"},
+    {"name": "粉紅劍士", "level": 454, "asset": "asset_reference/monsters/루디브리엄_핑크세이버_454.png"},
+    {"name": "玩具木馬", "level": 460, "asset": "asset_reference/monsters/루디브리엄_장난감 목마_460.png"},
+    {"name": "積木佛斯", "level": 468, "asset": "asset_reference/monsters/루디브리엄_블록퍼스_468.png"},
+    {"name": "天空劍士", "level": 475, "asset": "asset_reference/monsters/루디브리엄_스카이세이버_475.png"},
+    {"name": "積木佛斯王", "level": 483, "asset": "asset_reference/monsters/루디브리엄_킹 블록퍼스_483.png"},
+    {"name": "特威特", "level": 490, "asset": "asset_reference/monsters/루디브리엄_트위터_490.png"},
+    {"name": "機器玩具", "level": 498, "asset": "asset_reference/monsters/루디브리엄_로보토이_498.png"},
+    {"name": "積木魔偶", "level": 505, "asset": "asset_reference/monsters/루디브리엄_블록골렘_505.png"},
+    {"name": "機器大師", "level": 513, "asset": "asset_reference/monsters/루디브리엄_마스터 로보_513.png"},
+    {"name": "積木魔偶王", "level": 520, "asset": "asset_reference/monsters/루디브리엄_킹 블록골렘_520.png"},
+    {"name": "提基", "level": 529, "asset": "asset_reference/monsters/루디브리엄_티키_529.png"},
+    {"name": "克羅諾斯", "level": 538, "asset": "asset_reference/monsters/루디브리엄_크로노스_538.png"},
+    {"name": "滴答", "level": 547, "asset": "asset_reference/monsters/루디브리엄_틱톡_547.png"},
+    {"name": "小隊克羅諾斯", "level": 556, "asset": "asset_reference/monsters/루디브리엄_플래툰 크로노스_556.png"},
+    {"name": "克羅諾斯大師", "level": 565, "asset": "asset_reference/monsters/루디브리엄_마스터 크로노스_565.png"},
+    {"name": "巴比", "level": 576, "asset": "asset_reference/monsters/루디브리엄_버피_576.png"},
+    {"name": "靈魂泰迪", "level": 586, "asset": "asset_reference/monsters/루디브리엄_소울테니_586.png"},
+    {"name": "憤怒巴比", "level": 597, "asset": "asset_reference/monsters/루디브리엄_레이지 버피_597.png"},
+    {"name": "靈魂泰迪大師", "level": 607, "asset": "asset_reference/monsters/루디브리엄_마스터 소울테니_607.png"},
+    {"name": "布豐", "level": 618, "asset": "asset_reference/monsters/루디브리엄_버푼_618.png"},
+    {"name": "克拉克", "level": 628, "asset": "asset_reference/monsters/루디브리엄_클라크_628.png"},
+    {"name": "深層布豐", "level": 639, "asset": "asset_reference/monsters/루디브리엄_딥 버푼_639.png"},
+    {"name": "黑克拉克", "level": 649, "asset": "asset_reference/monsters/루디브리엄_다크 클라크_649.png"}
+  ];
+
+  function normalizeState(parsed) {
+    const raw = parsed && typeof parsed === "object" ? parsed : {};
+    const job = Object.prototype.hasOwnProperty.call(WEAPON_OPTIONS_BY_JOB, raw.job)
+      ? raw.job
+      : DEFAULT_STATE.job;
+    const validWeapons = WEAPON_OPTIONS_BY_JOB[job];
+    const weapon = validWeapons.includes(raw.weapon) ? raw.weapon : validWeapons[0];
+    const validTiers = ["SSS以下", "全SSS", "全L", "全LL", "全LLL"];
+    const skillMaxTier = validTiers.includes(raw.skillMaxTier)
+      ? raw.skillMaxTier
+      : DEFAULT_STATE.skillMaxTier;
+
+    return {
+      baseLevel: Number.isFinite(Number(raw.baseLevel)) ? Number(raw.baseLevel) : DEFAULT_STATE.baseLevel,
+      ignorePct: Number.isFinite(Number(raw.ignorePct)) ? Number(raw.ignorePct) : DEFAULT_STATE.ignorePct,
+      job,
+      weapon,
+      skillMaxTier,
+      attackPower: Number.isFinite(Number(raw.attackPower)) ? Number(raw.attackPower) : DEFAULT_STATE.attackPower,
+      filterMode: raw.filterMode === "match" ? "match" : "all",
+      search: typeof raw.search === "string" ? raw.search : ""
+    };
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_STATE };
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_STATE, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+      return normalizeState(JSON.parse(raw));
     } catch (_) {
       return { ...DEFAULT_STATE };
     }
@@ -12844,7 +13006,6 @@ window.SKILL_ICONS_DATA = {};
     } catch (_) {}
   }
 
-  // 嘗試從既有內嵌圖片資源尋找怪物圖片（若無則回傳空字串，由介面以徽章呈現，不破圖）
   function resolveMonsterImgSrc(assetPath) {
     if (!assetPath) return "";
     const fileName = assetPath.split("/").pop();
@@ -12853,7 +13014,6 @@ window.SKILL_ICONS_DATA = {};
       if (icons[assetPath]) return icons[assetPath];
       if (fileName && icons[fileName]) return icons[fileName];
     }
-    // 檢查地圖畫布中是否已渲染出相同 asset 檔名的 <img>
     const mapImgs = document.querySelectorAll("#tab-map img");
     for (const img of mapImgs) {
       const src = img.getAttribute("src") || "";
@@ -12864,143 +13024,43 @@ window.SKILL_ICONS_DATA = {};
     return "";
   }
 
-  // 等差無視 % 基準 + 潛能線數 + 攻擊力/魔攻 + 技能/RP 修正
-  function computeEffectiveMonsterLevel(st) {
-    const lv = Math.max(1, Number(st.baseLevel) || 0);
-    const pct = Math.max(0, Math.min(100, Number(st.ignorePct) || 0));
-    const atk = Math.max(0, Number(st.attackPower) || 0);
-    const rp = Math.max(0, Number(st.accumulatedRp) || 0);
-
-    // 依實測樣本觀察：無視% 每提升 10%，越等能力約增加 ~42~45 等；40% 約可越 ~126~133 等
-    const baseGain = pct <= 0 ? 0 : pct * 3.25;
-
-    let lineBonus = 0;
-    if (st.lineMode === "3L") lineBonus = 12;
-    else if (st.lineMode === "2L") lineBonus = 5;
-
-    // 攻擊力/魔攻對數微調（法師魔力數值較低，以相對倍率平滑處理）
+  function syncWeaponAndStatUI(st) {
+    const weaponSelect = document.getElementById("drWeapon");
+    const atkLabel = document.getElementById("drAttackLabel");
+    const atkInput = document.getElementById("drAttackPower");
     const isMage = st.job === "法師";
-    const normAtk = isMage ? atk * 2.2 : atk;
-    const atkBonus = normAtk > 0 ? Math.min(25, Math.max(-10, (Math.log10(Math.max(100, normAtk)) - 4) * 8)) : 0;
+    const options = WEAPON_OPTIONS_BY_JOB[st.job] || WEAPON_OPTIONS_BY_JOB["戰士"];
 
-    // 技能最高階級修正
-    const tierMap = { F: -10, E: -8, D: -6, C: -4, B: -2, A: 0, S: 2, SS: 4, SSS: 6, L: 8, LL: 10, LLL: 12 };
-    const skillBonus = tierMap[st.skillMaxTier] || 0;
-
-    // 累積 RP 修正（每 100 萬 RP 約 +1 等，最高 +15）
-    const rpBonus = rp > 0 ? Math.min(15, Math.floor(rp / 1000000)) : 0;
-
-    const totalGain = Math.max(0, Math.round(baseGain + lineBonus + atkBonus + skillBonus + rpBonus));
-    const maxMonsterLv = Math.max(lv, Math.round(lv + totalGain));
-
-    return {
-      totalGain,
-      maxMonsterLv,
-      breakdown: {
-        baseGain: Math.round(baseGain),
-        lineBonus,
-        atkBonus: Math.round(atkBonus),
-        skillBonus,
-        rpBonus
-      }
-    };
-  }
-
-  function renderAll(st) {
-    const calc = computeEffectiveMonsterLevel(st);
-    const maxLv = calc.maxMonsterLv;
-
-    const gainEl = document.getElementById("drOutGain");
-    const maxLvEl = document.getElementById("drOutMaxLv");
-    const detailEl = document.getElementById("drOutBreakdown");
-
-    if (gainEl) gainEl.textContent = `+${calc.totalGain} 等`;
-    if (maxLvEl) maxLvEl.textContent = `Lv. ${maxLv}`;
-    if (detailEl) {
-      const b = calc.breakdown;
-      detailEl.textContent = `無視基準 +${b.baseGain} · 潛能 ${b.lineBonus >= 0 ? "+" : ""}${b.lineBonus} · 攻/魔 ${b.atkBonus >= 0 ? "+" : ""}${b.atkBonus} · 技能 ${b.skillBonus >= 0 ? "+" : ""}${b.skillBonus} · RP +${b.rpBonus}`;
+    if (!options.includes(st.weapon)) {
+      st.weapon = options[0];
     }
 
-    let bestMonster = null;
-    let nextMonster = null;
-    const nearMobs = [];
-
-    for (const m of MONSTER_LIST) {
-      if (m.level <= maxLv) {
-        bestMonster = m;
-        if (maxLv - m.level <= 25) nearMobs.push(m);
-      } else if (!nextMonster) {
-        nextMonster = m;
-      }
+    if (weaponSelect) {
+      weaponSelect.innerHTML = options
+        .map((w) => `<option value="${w}">${w}</option>`)
+        .join("");
+      weaponSelect.value = st.weapon;
+      weaponSelect.disabled = isMage;
     }
 
-    const bestNameEl = document.getElementById("drBestMobName");
-    const bestLvEl = document.getElementById("drBestMobLv");
-    if (bestNameEl) bestNameEl.textContent = bestMonster ? bestMonster.name : "無符合怪物";
-    if (bestLvEl) bestLvEl.textContent = bestMonster ? `Lv. ${bestMonster.level}` : "Lv. -";
-
-    const rangeWrap = document.getElementById("drRangeTags");
-    if (rangeWrap) {
-      const picks = nearMobs.slice(-4);
-      rangeWrap.innerHTML = picks.length
-        ? picks.map((m) => `<span class="dr-tag">${m.name} (Lv.${m.level})</span>`).join("")
-        : '<span style="color:var(--muted);font-size:12px">目前無相近區間怪物</span>';
+    if (atkLabel) {
+      atkLabel.textContent = isMage ? "魔力" : "攻擊力";
     }
-
-    const nextNameEl = document.getElementById("drNextMobName");
-    const nextLvEl = document.getElementById("drNextMobLv");
-    const nextDiffEl = document.getElementById("drNextMobDiff");
-    if (nextNameEl) nextNameEl.textContent = nextMonster ? nextMonster.name : "已達清單最高等級";
-    if (nextLvEl) nextLvEl.textContent = nextMonster ? `Lv. ${nextMonster.level}` : "MAX";
-    if (nextDiffEl) nextDiffEl.textContent = nextMonster ? `還差 ${nextMonster.level - maxLv} 等可挑戰` : "無更高目標";
-
-    const grid = document.getElementById("drMonsterGrid");
-    const badge = document.getElementById("drMobCount");
-    if (!grid) return;
-
-    const q = String(st.search || "").trim().toLowerCase();
-    const filtered = MONSTER_LIST.filter((m) => {
-      const matchText = !q || m.name.toLowerCase().includes(q) || String(m.level).includes(q);
-      if (st.filterMode === "match") return matchText && m.level <= maxLv;
-      return matchText;
-    });
-
-    if (badge) badge.textContent = String(filtered.length);
-
-    if (filtered.length === 0) {
-      grid.innerHTML = '<div class="empty-cell" style="grid-column:1/-1;padding:20px">找不到符合條件的怪物。</div>';
-      return;
+    if (atkInput) {
+      atkInput.placeholder = isMage ? "輸入魔力數值" : "輸入攻擊力數值";
     }
-
-    grid.innerHTML = filtered.map((m) => {
-      const canKill = m.level <= maxLv;
-      const imgSrc = resolveMonsterImgSrc(m.asset);
-      const thumbHtml = imgSrc
-        ? `<img src="${imgSrc}" alt="${m.name}" class="dr-mob-img">`
-        : `<div class="dr-mob-badge">Lv.${m.level}</div>`;
-
-      return `
-        <div class="dr-mob-card ${canKill ? "can-kill" : "too-high"}">
-          ${thumbHtml}
-          <div class="dr-mob-meta">
-            <div class="dr-mob-name">${m.name}</div>
-            <div class="dr-mob-lv">Lv. ${m.level} · <span class="${canKill ? "ok-txt" : "mute-txt"}">${canKill ? "可打" : "越級未達"}</span></div>
-          </div>
-        </div>
-      `;
-    }).join("");
   }
 
   function syncInputsFromState(st) {
+    syncWeaponAndStatUI(st);
+
     const mapIds = {
       drBaseLevel: "baseLevel",
       drIgnorePct: "ignorePct",
-      drLineMode: "lineMode",
       drJob: "job",
       drWeapon: "weapon",
-      drAttackPower: "attackPower",
       drSkillMaxTier: "skillMaxTier",
-      drAccumulatedRp: "accumulatedRp",
+      drAttackPower: "attackPower",
       drSearch: "search"
     };
     Object.entries(mapIds).forEach(([elId, key]) => {
@@ -13014,6 +13074,73 @@ window.SKILL_ICONS_DATA = {};
     if (btnMatch) btnMatch.classList.toggle("active", st.filterMode === "match");
   }
 
+  function renderAll(st) {
+    const statName = st.job === "法師" ? "魔力" : "攻擊力";
+    const statVal = Math.max(0, Number(st.attackPower) || 0).toLocaleString();
+    const lv = Math.max(1, Number(st.baseLevel) || 0);
+    const ignore = Math.max(0, Number(st.ignorePct) || 0);
+
+    const maxLvEl = document.getElementById("drOutMaxLv");
+    const gainEl = document.getElementById("drOutGain");
+    const detailEl = document.getElementById("drOutBreakdown");
+
+    if (maxLvEl) maxLvEl.textContent = "待填入公式";
+    if (gainEl) gainEl.textContent = "公式規劃中";
+    if (detailEl) {
+      detailEl.textContent = `目前設定：Lv.${lv} · 等差無視 ${ignore}% · ${st.job}（${st.weapon}）· 最高技能 ${st.skillMaxTier} · ${statName} ${statVal}`;
+    }
+
+    const bestNameEl = document.getElementById("drBestMobName");
+    const bestLvEl = document.getElementById("drBestMobLv");
+    const rangeWrap = document.getElementById("drRangeTags");
+    const nextNameEl = document.getElementById("drNextMobName");
+    const nextLvEl = document.getElementById("drNextMobLv");
+    const nextDiffEl = document.getElementById("drNextMobDiff");
+
+    if (bestNameEl) bestNameEl.textContent = "公式規劃中";
+    if (bestLvEl) bestLvEl.textContent = "Lv. -";
+    if (rangeWrap) {
+      rangeWrap.innerHTML = '<span style="color:var(--muted);font-size:12px">待公式定案後顯示推薦怪物區間</span>';
+    }
+    if (nextNameEl) nextNameEl.textContent = "公式規劃中";
+    if (nextLvEl) nextLvEl.textContent = "Lv. -";
+    if (nextDiffEl) nextDiffEl.textContent = "尚未套用越等計算公式";
+
+    const grid = document.getElementById("drMonsterGrid");
+    const badge = document.getElementById("drMobCount");
+    if (!grid) return;
+
+    const q = String(st.search || "").trim().toLowerCase();
+    const filtered = MONSTER_LIST.filter((m) => {
+      if (!q) return true;
+      return m.name.toLowerCase().includes(q) || String(m.level).includes(q);
+    });
+
+    if (badge) badge.textContent = String(filtered.length);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty-cell" style="grid-column:1/-1;padding:20px">找不到符合條件的怪物。</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map((m) => {
+      const imgSrc = resolveMonsterImgSrc(m.asset);
+      const thumbHtml = imgSrc
+        ? `<img src="${imgSrc}" alt="${m.name}" class="dr-mob-img">`
+        : `<div class="dr-mob-badge">Lv.${m.level}</div>`;
+
+      return `
+        <div class="dr-mob-card">
+          ${thumbHtml}
+          <div class="dr-mob-meta">
+            <div class="dr-mob-name">${m.name}</div>
+            <div class="dr-mob-lv">Lv. ${m.level} · <span class="mute-txt">公式待定</span></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const host = document.getElementById("tab-dr-guide");
     if (!host) return;
@@ -13021,6 +13148,20 @@ window.SKILL_ICONS_DATA = {};
     let state = loadState();
     syncInputsFromState(state);
     renderAll(state);
+
+    const jobEl = document.getElementById("drJob");
+    if (jobEl) {
+      jobEl.addEventListener("change", () => {
+        const nextJob = Object.prototype.hasOwnProperty.call(WEAPON_OPTIONS_BY_JOB, jobEl.value)
+          ? jobEl.value
+          : DEFAULT_STATE.job;
+        state.job = nextJob;
+        state.weapon = WEAPON_OPTIONS_BY_JOB[nextJob][0];
+        syncWeaponAndStatUI(state);
+        saveState(state);
+        renderAll(state);
+      });
+    }
 
     const bindInput = (elId, key, isNum = false) => {
       const el = document.getElementById(elId);
@@ -13035,12 +13176,9 @@ window.SKILL_ICONS_DATA = {};
 
     bindInput("drBaseLevel", "baseLevel", true);
     bindInput("drIgnorePct", "ignorePct", true);
-    bindInput("drLineMode", "lineMode", false);
-    bindInput("drJob", "job", false);
     bindInput("drWeapon", "weapon", false);
-    bindInput("drAttackPower", "attackPower", true);
     bindInput("drSkillMaxTier", "skillMaxTier", false);
-    bindInput("drAccumulatedRp", "accumulatedRp", true);
+    bindInput("drAttackPower", "attackPower", true);
     bindInput("drSearch", "search", false);
 
     const btnAll = document.getElementById("drFilterAll");
@@ -13073,6 +13211,7 @@ window.SKILL_ICONS_DATA = {};
     }
   });
 })();
+
 (function () {
   const STORAGE_KEY = "ransworld_hub_skill_calc_v3";
   const GACHA_STORAGE_KEY = "ransworld_hub_skill_gacha_v2";
