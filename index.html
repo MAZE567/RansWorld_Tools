@@ -1891,7 +1891,7 @@ td:first-child {
           <button id="subtab-exp-capture" class="subtab-btn" type="button" role="tab" aria-selected="false" data-exp-subtab="capture">即時視窗擷取</button>
         </div>
 
-        <!-- 子分頁 A：起點／終點視窗抓拍（免手動框選） -->
+        <!-- 子分頁 A：起點／終點視窗抓拍（沿用韓版 Lv / EXP 比例座標） -->
         <div id="exp-subpanel-shot" class="exp-subpanel active">
           <div class="calc-grid">
             <article class="card calc-card">
@@ -1904,13 +1904,11 @@ td:first-child {
                 </div>
               </div>
               <div id="shotPreviewWrapA" class="preview-wrap hidden">
-                <div id="roiStageA" class="roi-stage">
-                  <img id="shotPreviewA" class="preview" alt="起點視窗 A 抓拍預覽">
-                </div>
+                <img id="shotPreviewA" class="preview" alt="起點視窗 A 抓拍預覽">
                 <button id="shotClearA" class="shot-trash" type="button">清除畫面</button>
               </div>
               <div class="hint-bar">
-                <span id="shotStatusA" class="ocr-status">按下「擷取起點 A 視窗」選擇遊戲視窗，自動辨識等級、經驗、紅寶石與楓幣。</span>
+                <span id="shotStatusA" class="ocr-status">按下「擷取起點 A 視窗」選擇遊戲視窗，自動辨識等級與經驗。</span>
               </div>
               <div class="fields">
                 <div class="field full">
@@ -1929,14 +1927,6 @@ td:first-child {
                   <label for="expA">起點目前 EXP（該級 0 起算，與上方 % 自動連動）</label>
                   <input id="expA" type="text" inputmode="decimal" placeholder="例：12053846155">
                 </div>
-                <div class="field">
-                  <label for="rpA">起點紅寶石數量</label>
-                  <input id="rpA" type="text" inputmode="decimal" placeholder="例：134083">
-                </div>
-                <div class="field">
-                  <label for="mesoA">起點楓幣數量</label>
-                  <input id="mesoA" type="text" inputmode="decimal" placeholder="例：8522434814">
-                </div>
               </div>
             </article>
 
@@ -1951,13 +1941,11 @@ td:first-child {
                 </div>
               </div>
               <div id="shotPreviewWrapB" class="preview-wrap hidden">
-                <div id="roiStageB" class="roi-stage">
-                  <img id="shotPreviewB" class="preview" alt="終點視窗 B 抓拍預覽">
-                </div>
+                <img id="shotPreviewB" class="preview" alt="終點視窗 B 抓拍預覽">
                 <button id="shotClearB" class="shot-trash" type="button">清除畫面</button>
               </div>
               <div class="hint-bar">
-                <span id="shotStatusB" class="ocr-status">按下「擷取終點 B 視窗」選擇遊戲視窗，自動辨識等級、經驗、紅寶石與楓幣。</span>
+                <span id="shotStatusB" class="ocr-status">按下「擷取終點 B 視窗」選擇遊戲視窗，自動辨識等級與經驗。</span>
               </div>
               <div class="fields">
                 <div class="field full">
@@ -1976,35 +1964,27 @@ td:first-child {
                   <label for="expB">終點目前 EXP（該級 0 起算，與上方 % 自動連動）</label>
                   <input id="expB" type="text" inputmode="decimal" placeholder="例：14353766183">
                 </div>
-                <div class="field">
-                  <label for="rpB">終點紅寶石數量</label>
-                  <input id="rpB" type="text" inputmode="decimal" placeholder="例：135200">
-                </div>
-                <div class="field">
-                  <label for="mesoB">終點楓幣數量</label>
-                  <input id="mesoB" type="text" inputmode="decimal" placeholder="例：8650000000">
-                </div>
               </div>
             </article>
           </div>
         </div>
 
-        <!-- 子分頁 B：即時視窗擷取（自動套用比例裁切，免手動框選） -->
+        <!-- 子分頁 B：即時視窗擷取（沿用韓版 EXP 比例框） -->
         <div id="exp-subpanel-capture" class="exp-subpanel">
           <div class="cap-grid">
             <article class="card calc-card">
               <div class="card-head">
-                <h3>即時視窗擷取（經驗 · 紅寶石 · 楓幣）</h3>
-                <span class="tag-pill alt">自動比例 · 經驗 0.2s · 幣值 15s</span>
+                <h3>即時視窗擷取（經驗）</h3>
+                <span class="tag-pill alt">韓版比例 · 0.2s 偵測 · 0.9 平滑</span>
               </div>
               <div class="fields">
                 <div class="field">
                   <label for="capLevel">目前等級 (Lv. 200~350)</label>
-                  <input id="capLevel" type="number" min="200" max="350" placeholder="例：248">
+                  <input id="capLevel" type="number" min="200" max="350" placeholder="未填可自動辨識或手填">
                 </div>
                 <div class="field">
                   <label for="capNextExpDisp">升級所需總經驗（自動帶入）</label>
-                  <input id="capNextExpDisp" type="text" readonly placeholder="輸入等級自動顯示">
+                  <input id="capNextExpDisp" type="text" readonly placeholder="等級確認後自動顯示">
                 </div>
               </div>
 
@@ -2030,37 +2010,15 @@ td:first-child {
                 </div>
               </div>
 
-              <div class="fields" style="margin-top:10px">
-                <div class="field">
-                  <label for="capStartRp">起點紅寶石（自動抓或手改）</label>
-                  <input id="capStartRp" type="text" inputmode="decimal" placeholder="尚未設定">
-                </div>
-                <div class="field">
-                  <label for="capCurRp">目前紅寶石（每 15s 偵測）</label>
-                  <input id="capCurRp" type="text" inputmode="decimal" placeholder="尚未偵測">
-                </div>
-                <div class="field">
-                  <label for="capStartMeso">起點楓幣（自動抓或手改）</label>
-                  <input id="capStartMeso" type="text" inputmode="decimal" placeholder="尚未設定">
-                </div>
-                <div class="field">
-                  <label for="capCurMeso">目前楓幣（每 15s 偵測）</label>
-                  <input id="capCurMeso" type="text" inputmode="decimal" placeholder="尚未偵測">
-                </div>
-              </div>
-
               <div class="hint-bar">
-                <span id="capStatus" class="ocr-status">請先輸入等級，再按「開始擷取」選擇遊戲視窗。</span>
+                <span id="capStatus" class="ocr-status">按下「開始擷取」選擇遊戲視窗即可開始偵測經驗。</span>
               </div>
-              <p style="margin:4px 0 0;font-size:11px;color:var(--muted);line-height:1.55">
-                免手動框選：系統自動依畫面比例裁切經驗條（每 0.2s 偵測、平滑 0.9）與上方紅寶石／楓幣（每 15s 辨識並防跳動），欄位皆可手動微調。
-              </p>
             </article>
 
             <article class="card calc-card">
               <div class="card-head">
-                <h3>即時視窗預覽（自動比例框）</h3>
-                <span class="tag-pill">綠=經驗條 · 紅=紅寶石 · 黃=楓幣</span>
+                <h3>即時視窗預覽</h3>
+                <span class="tag-pill">綠框＝韓版 EXP 比例區</span>
               </div>
               <div class="cap-viewer">
                 <canvas id="capCanvas"></canvas>
@@ -10941,33 +10899,8 @@ window.SKILL_ICONS_DATA = {};
 (function () {
   const LOG_STORAGE_KEY = "ransworld_hub_rebirth_logs_v3";
   const SUBTAB_STORAGE_KEY = "ransworld_hub_exp_subtab_v1";
-  const CAP_INTERVAL_MS = 200; // 經驗條固定 0.2 秒
-  const CAP_SMOOTH_ALPHA = 0.9; // 經驗條固定 0.9 平滑
-  const COIN_OCR_INTERVAL_MS = 15000; // 紅寶石與金幣固定 15 秒一次
 
-  // 預設相對比例座標（0.0 ~ 1.0），免手動框選直接裁切
-  const DEFAULT_RATIO_ROIS = {
-    // 直接沿用韓版原始碼的 Lv 與 EXP 固定比例座標
-    lv: [
-      { x: 0.058, y: 0.866, w: 0.145, h: 0.105 },
-      { x: 0.050, y: 0.845, w: 0.165, h: 0.125 },
-      { x: 0.067, y: 0.875, w: 0.125, h: 0.095 }
-    ],
-    exp: [
-      { x: 0.411, y: 0.958, w: 0.116, h: 0.041 },
-      { x: 0.408, y: 0.954, w: 0.122, h: 0.045 },
-      { x: 0.414, y: 0.961, w: 0.112, h: 0.036 }
-    ],
-    // 新增：紅寶石與楓幣比例座標（同套放大 + 濾鏡 + 白名單數字辨識）
-    rp: [
-      { x: 0.342, y: 0.030, w: 0.090, h: 0.042 },
-      { x: 0.335, y: 0.022, w: 0.105, h: 0.058 }
-    ],
-    meso: [
-      { x: 0.482, y: 0.030, w: 0.150, h: 0.042 },
-      { x: 0.475, y: 0.022, w: 0.168, h: 0.058 }
-    ]
-  };
+  const LEVEL_EXP=[null,15,34,57,92,135,372,560,840,1242,1716,2360,3216,4200,5460,7050,8840,11040,13716,16680,20216,24402,28980,34320,40512,47216,54900,63666,73080,83720,95700,108480,122760,138666,155540,174216,194832,216600,240500,266682,294216,324240,356916,391160,428280,468450,510420,555680,604416,655200,709716,748608,789631,832902,878545,926689,977471,1031036,1087536,1147132,1209994,1276301,1346242,1420016,1497832,1579913,1666492,1757815,1854143,1955750,2062925,2175973,2295216,2410993,2553663,2693603,2841212,2996910,3161140,3334370,3517093,3709829,3913127,4127566,4353756,4592341,4844001,5109452,5389449,5684790,5996316,6324914,6671519,7037118,7422752,7829518,8258575,8711144,9188514,9692044,10223168,10783397,11374327,11997640,12655110,13348610,14080113,14851703,15665576,16524049,17429566,18384706,19392187,20454878,21575805,22758159,24005306,25320796,26708375,28171993,29715818,31344244,33061908,34873700,36784778,38800583,40926854,43169645,45535341,48030677,50662758,53439077,56367538,59456479,62714694,66151459,69776558,73600313,77633610,81887931,86375389,91108760,96101520,101367883,106922842,112782213,118962678,125481832,132358236,139611467,147262175,155332142,163844343,172823012,182293713,192283408,202820538,213935103,225658746,238024845,251068606,264827165,279339693,294647508,310794191,327825712,345790561,364739883,384727628,405810702,428049128,451506220,476248760,502347192,529875818,558913012,589541445,621848316,655925603,691870326,729784819,769777027,811960808,856456260,903390063,952895838,1005114529,1060194805,1118293480,1179575962,1244216724,1312399800,1384319309,1460180007,1540197871,1624600714,1713628833,1807535693,1906588648,2011069705,2283496105,2418222375,2560897495,2711990448,2871997884,3041445759,3220891059,3410923633,3612168126,3825286045,4050977922,4289985619,4543094771,4811137362,5094994467,5395599140,5713939490,6051061919,6408074573,6786150972,7186533880,7610539379,8059561202,8535075313,9038644757,9571924797,10136668360,10734731793,11368080969,12038797746,12749086813,13501282935,14297858629,15141432288,16034776793,16980828624,17982697512,19043676666,20167253589,21357121551,22617191722,23951606034,25364750790,26861271086,28446086080,30124405159,31901745063,33783948022,35777200955,37888055812,40123451105,42490734720,44997688069,47652551665,50463052213,53439372293,56591295258,59929182679,63464014458,67207391311,71171627398,75369760415,79815572280,84523620045,89509514628,94789595000,100381181105,106302670791,112573528368,119214366541,126247014167,133694588003,141581578695,149933892838,158779992515,168151012073,178081921786,188612755171,199789917726,211667522873,224308906722,237788132219,252191587019,267619890653,284189464142,302034642526,321310686435,342196016935,364895581934,389644420268,416711441064,446404416087,479075127636,515125560166,555015968216,599274910341,648510130051,703421227724,764815080160,833622665370,705011637608,20566800,21719147,22936140,24221408,25578787,27012326,28526304,30125240,31813906,33597344,35480878,37470132,39571047,41789898,44133312,46608289,49222224,51982928,54898649,57978102,61230491,64665537,68293511,72125260,76172240,80446555,84960988,89729042,94764981,100083871,105701627,111635058,117901922,124520976,131512031,138896018,146695042,154932455,163632925,172822508,182528728,192780659,203609013,215046232,227126585,239886273,253363535,267598765,282634633,298516214];
 
   const levelRows = (window.RANSWORLD_DATA && window.RANSWORLD_DATA.levelTable && Array.isArray(window.RANSWORLD_DATA.levelTable.levels))
     ? [...window.RANSWORLD_DATA.levelTable.levels].sort((a, b) => a.level - b.level)
@@ -10994,20 +10927,12 @@ window.SKILL_ICONS_DATA = {};
     stream: null,
     raf: 0,
     timer: null,
-    coinTimer: null,
-    rois: {
-      exp: null,
-      rp: null,
-      meso: null
-    },
     startTime: 0,
-    basePercent: null,
-    lastPercent: null,
-    levelExp: 0,
+    baseExp: null,
+    lastExp: null,
+    lastLv: null,
     lastSyncUiTime: 0,
-    lastValidRp: null,
-    lastValidMeso: null,
-    coinBusy: false
+    ocrBusy: false
   };
 
   function pad2(n) {
@@ -11051,19 +10976,19 @@ window.SKILL_ICONS_DATA = {};
     }
 
     const now = new Date();
-    const digitsOnly = text.replace(/\D/g, "");
-    if (digitsOnly.length === 4) {
-      const hh = Number(digitsOnly.slice(0, 2));
-      const mm = Number(digitsOnly.slice(2, 4));
+    const digitsOnlyStr = text.replace(/\D/g, "");
+    if (digitsOnlyStr.length === 4) {
+      const hh = Number(digitsOnlyStr.slice(0, 2));
+      const mm = Number(digitsOnlyStr.slice(2, 4));
       if (hh < 24 && mm < 60) {
         return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
       }
     }
-    if (digitsOnly.length === 8) {
-      const mo = Number(digitsOnly.slice(0, 2));
-      const da = Number(digitsOnly.slice(2, 4));
-      const hh = Number(digitsOnly.slice(4, 6));
-      const mm = Number(digitsOnly.slice(6, 8));
+    if (digitsOnlyStr.length === 8) {
+      const mo = Number(digitsOnlyStr.slice(0, 2));
+      const da = Number(digitsOnlyStr.slice(2, 4));
+      const hh = Number(digitsOnlyStr.slice(4, 6));
+      const mm = Number(digitsOnlyStr.slice(6, 8));
       if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31 && hh < 24 && mm < 60) {
         return new Date(now.getFullYear(), mo - 1, da, hh, mm, 0);
       }
@@ -11093,10 +11018,6 @@ window.SKILL_ICONS_DATA = {};
     const num = Number(s);
     if (!Number.isFinite(num)) return NaN;
     return num * mult;
-  }
-
-  function digitsOnly(s) {
-    return String(s || "").replace(/[OoQ]/g, "0").replace(/[Il|]/g, "1").replace(/\D/g, "");
   }
 
   function formatBig(val) {
@@ -11172,292 +11093,231 @@ window.SKILL_ICONS_DATA = {};
     } catch (_) {}
   }
 
+  // === 100% 照韓版原始碼的 OCR 函式 ===
   async function getOcrWorker() {
     if (!window.Tesseract) {
       throw new Error("找不到 Tesseract OCR 元件，請確認網路連線。");
     }
     if (!ocrWorkerPromise) {
-      ocrWorkerPromise = window.Tesseract.createWorker("eng", 1, {});
+      ocrWorkerPromise = await window.Tesseract.createWorker("eng", 1, {});
     }
     return ocrWorkerPromise;
   }
 
-  function makeScaledFilteredCanvas(sourceEl, region, scale, mode) {
-    const sw0 = sourceEl.naturalWidth || sourceEl.videoWidth || sourceEl.width || 1;
-    const sh0 = sourceEl.naturalHeight || sourceEl.videoHeight || sourceEl.height || 1;
-    const sx = Math.max(0, Math.floor(sw0 * region.x));
-    const sy = Math.max(0, Math.floor(sh0 * region.y));
-    const sw = Math.max(1, Math.min(sw0 - sx, Math.floor(sw0 * region.w)));
-    const sh = Math.max(1, Math.min(sh0 - sy, Math.floor(sh0 * region.h)));
+  function makeOcrCanvas(img, region, scale = 6, mode = "original", threshold = 175) {
+    const nw = img.naturalWidth || img.videoWidth || img.width || 1;
+    const nh = img.naturalHeight || img.videoHeight || img.height || 1;
+    const sx = Math.max(0, Math.floor(nw * region.x));
+    const sy = Math.max(0, Math.floor(nh * region.y));
+    const sw = Math.min(nw - sx, Math.max(1, Math.floor(nw * region.w)));
+    const sh = Math.min(nh - sy, Math.max(1, Math.floor(nh * region.h)));
 
     const src = document.createElement("canvas");
     src.width = sw;
     src.height = sh;
     const sctx = src.getContext("2d", { willReadFrequently: true });
-    sctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, sw, sh);
+    sctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
 
-    if (mode && mode !== "original") {
+    if (mode !== "original") {
       const image = sctx.getImageData(0, 0, sw, sh);
       const d = image.data;
       for (let i = 0; i < d.length; i += 4) {
-        const r = d[i];
-        const g = d[i + 1];
-        const b = d[i + 2];
+        const r = d[i], g = d[i + 1], b = d[i + 2];
         let on = false;
-        if (mode === "white") {
-          on = r > 150 && g > 150 && b > 130;
+        if (mode === "bright") {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          on = gray >= threshold;
         } else if (mode === "hud") {
           const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-          on = gray >= 165 && (g > 110 || b > 110);
-        } else if (mode === "bright") {
-          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-          on = gray >= 155;
+          on = gray >= threshold && (g > 110 || b > 110);
+        } else if (mode === "white") {
+          on = r > 150 && g > 150 && b > 130;
         }
         const v = on ? 255 : 0;
-        d[i] = v;
-        d[i + 1] = v;
-        d[i + 2] = v;
+        d[i] = d[i + 1] = d[i + 2] = v;
         d[i + 3] = 255;
       }
       sctx.putImageData(image, 0, 0);
     }
 
     const out = document.createElement("canvas");
-    out.width = Math.max(1, Math.round(sw * scale));
-    out.height = Math.max(1, Math.round(sh * scale));
-    const octx = out.getContext("2d", { willReadFrequently: true });
+    out.width = src.width * scale;
+    out.height = src.height * scale;
+    const octx = out.getContext("2d");
     octx.imageSmoothingEnabled = true;
     octx.imageSmoothingQuality = "high";
     octx.drawImage(src, 0, 0, out.width, out.height);
     return out;
   }
 
-  function measureGreenBarPercentFromSource(sourceEl, region) {
-    const c = makeScaledFilteredCanvas(sourceEl, region, 2, "original");
-    const w = c.width;
-    const h = c.height;
-    if (w < 6 || h < 2) return null;
-    const data = c.getContext("2d").getImageData(0, 0, w, h).data;
-
-    const y1 = Math.floor(h * 0.25);
-    const y2 = Math.max(y1 + 1, Math.ceil(h * 0.75));
-    const rows = y2 - y1;
-    const colHits = new Array(w).fill(0);
-
-    for (let y = y1; y < y2; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        const i = (y * w + x) * 4;
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const greenDelta = g - Math.max(r, b);
-        const isGreenPx = (g >= 80 && greenDelta >= 22 && (g - b) >= 20)
-          || (g >= 140 && r >= 55 && r <= 220 && b <= 160 && (g - b) >= 35);
-        if (isGreenPx) colHits[x] += 1;
-      }
-    }
-
-    const mask = colHits.map((cnt) => cnt / rows >= 0.25);
-    const maxGap = Math.max(3, Math.floor(w * 0.015));
-    let i = 0;
-    while (i < mask.length) {
-      if (mask[i]) {
-        i += 1;
-        continue;
-      }
-      const s = i;
-      while (i < mask.length && !mask[i]) i += 1;
-      const e = i - 1;
-      if (s > 0 && i < mask.length && (e - s + 1) <= maxGap) {
-        for (let k = s; k <= e; k += 1) mask[k] = true;
-      }
-    }
-
-    const firstIdx = mask.findIndex(Boolean);
-    if (firstIdx < 0) return null;
-
-    const breakGap = Math.max(12, Math.floor(w * 0.04));
-    let emptyRun = 0;
-    let lastFilled = firstIdx;
-    for (let x = firstIdx; x < w; x += 1) {
-      if (mask[x]) {
-        emptyRun = 0;
-        lastFilled = x;
-      } else {
-        emptyRun += 1;
-        if (emptyRun >= breakGap) break;
-      }
-    }
-
-    return Math.max(0, Math.min(100, Number((((lastFilled + 1) / w) * 100).toFixed(2))));
+  function digitsOnly(s) {
+    return String(s || "").replace(/[OoQ]/g, "0").replace(/[Il|]/g, "1").replace(/\D/g, "");
   }
 
-  async function recognizeWithWhitelist(worker, canvas, whitelist, psm) {
+  async function recognizeCanvas(worker, canvas, whitelist, psm = "7") {
     await worker.setParameters({
-      tessedit_pageseg_mode: String(psm || "7"),
+      tessedit_pageseg_mode: String(psm),
       tessedit_char_whitelist: whitelist,
       preserve_interword_spaces: "0"
     });
     const ret = await worker.recognize(canvas);
-    return String(ret && ret.data ? ret.data.text : "");
+    return ret?.data?.text || "";
   }
 
-  function extractLevelFromText(text) {
+  function levelCandidates(text) {
     const ds = digitsOnly(text);
     const out = [];
     for (const len of [3, 2, 1]) {
-      for (let i = 0; i + len <= ds.length; i += 1) {
+      for (let i = 0; i + len <= ds.length; i++) {
         const n = Number(ds.slice(i, i + len));
         if (n >= 1 && n <= 350) out.push(n);
       }
     }
-    return out;
+    return [...new Set(out)];
   }
 
-  function extractExpFromText(text, totalExp) {
+  function expCandidates(text, total) {
     const ds = digitsOnly(text);
-    if (!ds) return null;
-    if (!totalExp || totalExp <= 0) {
-      const n = Number(ds);
-      return Number.isFinite(n) && n >= 0 ? n : null;
-    }
-    const expectedLen = String(Math.trunc(totalExp)).length;
-    const candidates = [];
+    const out = [];
+    if (!ds || !total) return out;
+    const expectedLen = String(Math.trunc(total)).length;
 
     for (const len of [expectedLen, expectedLen - 1, expectedLen + 1]) {
       if (len <= 0) continue;
-      for (let i = 0; i + len <= ds.length; i += 1) {
-        const n = Number(ds.slice(i, i + len));
-        if (Number.isFinite(n) && n >= 0 && n <= totalExp) {
-          candidates.push({ value: n, score: Math.abs(len - expectedLen) * 2 + i * 0.02 });
+      for (let i = 0; i + len <= ds.length; i++) {
+        const token = ds.slice(i, i + len);
+        const n = Number(token);
+        if (Number.isFinite(n) && n >= 0 && n <= total) {
+          out.push({ value: n, score: Math.abs(len - expectedLen) * 2 + i * 0.02 });
         }
       }
     }
-    const fullNum = Number(ds);
-    if (Number.isFinite(fullNum) && fullNum >= 0 && fullNum <= totalExp) {
-      candidates.push({ value: fullNum, score: 0 });
-    }
-    if (!candidates.length) return null;
-    candidates.sort((a, b) => a.score - b.score);
-    return candidates[0].value;
+    if (Number(ds) <= total) out.push({ value: Number(ds), score: 0 });
+    const best = new Map();
+    out.forEach((x) => {
+      if (!best.has(x.value) || best.get(x.value).score > x.score) best.set(x.value, x);
+    });
+    return [...best.values()].sort((a, b) => a.score - b.score);
   }
 
-  function extractCoinFromText(text) {
-    const ds = digitsOnly(text);
-    if (!ds) return null;
-    const n = Number(ds);
-    return Number.isFinite(n) && n >= 0 ? n : null;
-  }
-
-  async function autoDetectAllFromSource(sourceEl, slotOrNull) {
-    const worker = await getOcrWorker();
-
-    // 1. 辨識等級 Lv
-    let detectedLv = null;
-    for (const reg of DEFAULT_RATIO_ROIS.lv) {
+  async function ocrLevel(worker, img) {
+    const regions = [
+      { x: 0.058, y: 0.866, w: 0.145, h: 0.105 },
+      { x: 0.050, y: 0.845, w: 0.165, h: 0.125 },
+      { x: 0.067, y: 0.875, w: 0.125, h: 0.095 }
+    ];
+    const attempts = [];
+    for (const region of regions) {
       for (const mode of ["original", "hud", "bright"]) {
-        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
-        const txt = await recognizeWithWhitelist(worker, c, "0123456789", "6");
-        const lvs = extractLevelFromText(txt);
-        if (lvs.length > 0) {
-          detectedLv = lvs[0];
-          break;
+        const canvas = makeOcrCanvas(img, region, 6, mode, mode === "bright" ? 185 : 165);
+        for (const psm of ["6", "11", "7"]) {
+          const text = await recognizeCanvas(worker, canvas, "0123456789", psm);
+          const candidates = levelCandidates(text);
+          candidates.forEach((lv, index) => attempts.push({
+            lv,
+            score: index + (mode === "original" ? 0 : 0.4) + (psm === "6" ? 0 : 0.2),
+            raw: text
+          }));
+          if (candidates.length) break;
         }
+        if (attempts.length) break;
       }
-      if (detectedLv !== null) break;
+      if (attempts.length) break;
     }
+    if (!attempts.length) return null;
+    attempts.sort((a, b) => a.score - b.score);
+    return attempts[0];
+  }
 
-    if (slotOrNull && detectedLv !== null) {
-      const lvInput = document.getElementById(`level${slotOrNull}`);
-      if (lvInput) lvInput.value = String(detectedLv);
-    }
+  async function ocrCurrentExp(worker, img, total) {
+    const regions = [
+      { x: 0.411, y: 0.958, w: 0.116, h: 0.041 },
+      { x: 0.408, y: 0.954, w: 0.122, h: 0.045 },
+      { x: 0.414, y: 0.961, w: 0.112, h: 0.036 }
+    ];
+    const attempts = [];
 
-    const row = detectedLv !== null ? levelMap.get(detectedLv) : null;
-    const totalExp = row && Number(row.nextExp) > 0 ? Number(row.nextExp) : 0;
-
-    // 2. 辨識目前 EXP / 進度 %
-    let detectedExp = null;
-    let detectedPct = null;
-
-    for (const reg of DEFAULT_RATIO_ROIS.exp) {
+    for (const region of regions) {
       for (const mode of ["white", "original", "hud"]) {
-        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
-        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
-        const val = extractExpFromText(txt, totalExp);
-        if (val !== null) {
-          detectedExp = val;
-          if (totalExp > 0) {
-            detectedPct = Number(((val / totalExp) * 100).toFixed(2));
-          }
-          break;
+        const canvas = makeOcrCanvas(img, region, 6, mode, 170);
+        for (const psm of ["7", "6"]) {
+          const text = await recognizeCanvas(worker, canvas, "0123456789,", psm);
+          const candidates = expCandidates(text, total);
+          candidates.slice(0, 4).forEach((c, index) => {
+            const ratio = c.value / total;
+            if (ratio >= 0 && ratio <= 1) {
+              const exactLen = String(Math.trunc(c.value)).length === String(Math.trunc(total)).length;
+              attempts.push({
+                value: c.value,
+                score: c.score + index * 0.08 + (mode === "white" ? 0 : (mode === "original" ? 0.45 : 0.7)) + (psm === "7" ? 0 : 0.2) + (exactLen ? 0 : 0.8),
+                raw: text
+              });
+            }
+          });
+          if (candidates.length && mode === "white") break;
         }
+        if (attempts.length && mode === "white") break;
       }
-      if (detectedExp !== null) break;
+      if (attempts.length) break;
     }
+
+    if (!attempts.length) return null;
+    attempts.sort((a, b) => a.score - b.score);
+    return attempts[0];
+  }
+
+  function getTotalExpForLevel(lv) {
+    const tableRow = levelMap.get(lv);
+    if (tableRow && Number(tableRow.nextExp) > 0) return Number(tableRow.nextExp);
+    if (Array.isArray(LEVEL_EXP) && LEVEL_EXP[lv] && Number(LEVEL_EXP[lv]) > 0) return Number(LEVEL_EXP[lv]);
+    return 0;
+  }
+
+  async function runKoreanHudOcrOnSource(sourceEl, slotOrNull) {
+    const nw = sourceEl.naturalWidth || sourceEl.videoWidth || sourceEl.width || 0;
+    const nh = sourceEl.naturalHeight || sourceEl.videoHeight || sourceEl.height || 0;
+    if (!nw || !nh) throw new Error("無法讀取視窗畫面尺寸。");
+
+    const ratio = nw / nh;
+    if (ratio < 1.45 || ratio > 2.05) {
+      throw new Error("請選擇接近全畫面的遊戲／模擬器視窗。");
+    }
+
+    const worker = await getOcrWorker();
+    const levelResult = await ocrLevel(worker, sourceEl);
+    if (!levelResult) throw new Error("未能辨識 Lv。");
+    const lv = levelResult.lv;
+
+    const total = getTotalExpForLevel(lv);
+    if (!total) throw new Error(`Lv.${lv} 查無升級所需 EXP。`);
+
+    const expResult = await ocrCurrentExp(worker, sourceEl, total);
+    if (!expResult) throw new Error("未能辨識目前 EXP。");
+
+    const current = Math.round(expResult.value);
+    if (current < 0 || current > total) throw new Error("辨識出的 EXP 超出合理範圍。");
+
+    const pct = Number(((current / total) * 100).toFixed(2));
 
     if (slotOrNull) {
+      const lvInput = document.getElementById(`level${slotOrNull}`);
       const pctInput = document.getElementById(`expPct${slotOrNull}`);
       const expInput = document.getElementById(`exp${slotOrNull}`);
-      if (detectedPct !== null && pctInput) pctInput.value = detectedPct.toFixed(2);
-      if (detectedExp !== null && expInput) expInput.value = String(detectedExp);
+      if (lvInput) lvInput.value = String(lv);
+      if (pctInput) pctInput.value = pct.toFixed(2);
+      if (expInput) expInput.value = String(current);
     }
 
-    // 3. 辨識紅寶石（RP）
-    let detectedRp = null;
-    for (const reg of DEFAULT_RATIO_ROIS.rp) {
-      for (const mode of ["bright", "hud", "original"]) {
-        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
-        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
-        const val = extractCoinFromText(txt);
-        if (val !== null && val > 0) {
-          detectedRp = val;
-          break;
-        }
-      }
-      if (detectedRp !== null) break;
-    }
-
-    if (slotOrNull && detectedRp !== null) {
-      const rpInput = document.getElementById(`rp${slotOrNull}`);
-      if (rpInput) rpInput.value = String(detectedRp);
-    }
-
-    // 4. 辨識楓幣（Meso）
-    let detectedMeso = null;
-    for (const reg of DEFAULT_RATIO_ROIS.meso) {
-      for (const mode of ["bright", "hud", "original"]) {
-        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
-        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
-        const val = extractCoinFromText(txt);
-        if (val !== null && val > 0) {
-          detectedMeso = val;
-          break;
-        }
-      }
-      if (detectedMeso !== null) break;
-    }
-
-    if (slotOrNull && detectedMeso !== null) {
-      const mesoInput = document.getElementById(`meso${slotOrNull}`);
-      if (mesoInput) mesoInput.value = String(detectedMeso);
-    }
-
-    return {
-      lv: detectedLv,
-      exp: detectedExp,
-      pct: detectedPct,
-      rp: detectedRp,
-      meso: detectedMeso
-    };
+    return { lv, current, total, pct };
   }
 
   async function captureWindowOnceToSlot(slot) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      setShotStatus(slot, "目前瀏覽器不支援視窗擷取（請使用桌面版 Chrome / Edge）。", "warn");
+      setShotStatus(slot, "目前瀏覽器不支援視窗擷取。", "warn");
       return;
     }
 
-    setShotStatus(slot, `請在彈出視窗選擇遊戲／模擬器視窗（擷取 ${slot}）...`, "working");
+    setShotStatus(slot, `請選擇要擷取的視窗（${slot}）...`, "working");
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({
@@ -11470,7 +11330,6 @@ window.SKILL_ICONS_DATA = {};
       vid.playsInline = true;
       await vid.play();
 
-      // 等待首幀就緒
       await new Promise((resolve) => {
         if (vid.videoWidth > 0 && vid.videoHeight > 0) return resolve();
         const check = () => {
@@ -11501,23 +11360,14 @@ window.SKILL_ICONS_DATA = {};
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
 
-      setShotStatus(slot, `已抓拍視窗，正在自動辨識等級、經驗、紅寶石與楓幣...`, "working");
+      setShotStatus(slot, "Lv / EXP 文자인식 중...", "working");
 
       ocrQueue = ocrQueue.then(async () => {
         try {
-          const res = await autoDetectAllFromSource(snapCanvas, slot);
-          const parts = [];
-          if (res.lv !== null) parts.push(`Lv.${res.lv}`);
-          if (res.exp !== null) parts.push(`EXP ${res.exp.toLocaleString()}`);
-          if (res.rp !== null) parts.push(`紅寶石 ${res.rp.toLocaleString()}`);
-          if (res.meso !== null) parts.push(`楓幣 ${res.meso.toLocaleString()}`);
-          setShotStatus(
-            slot,
-            parts.length ? `自動辨識完成：${parts.join(" · ")}（可直接微調）` : "未完整抓出數值，可再按一次擷取或手動輸入。",
-            parts.length ? "success" : "warn"
-          );
+          const res = await runKoreanHudOcrOnSource(snapCanvas, slot);
+          setShotStatus(slot, `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
         } catch (err) {
-          setShotStatus(slot, err && err.message ? err.message : "自動辨識發生錯誤，可手動輸入。", "error");
+          setShotStatus(slot, err && err.message ? err.message : "辨識失敗，請手動輸入。", "error");
         }
       });
     } catch (_) {
@@ -11532,11 +11382,11 @@ window.SKILL_ICONS_DATA = {};
     const img = document.getElementById(`shotPreview${slot}`);
     if (img) img.removeAttribute("src");
     if (wrap) wrap.classList.add("hidden");
-    setShotStatus(slot, `已清除截圖 ${slot} 預覽，可按「擷取視窗」重新抓拍。`, "");
+    setShotStatus(slot, `已清除抓拍 ${slot}。`, "");
   }
 
   function copySlotBToA() {
-    const fields = ["time", "level", "expPct", "exp", "rp", "meso"];
+    const fields = ["time", "level", "expPct", "exp"];
     fields.forEach((prefix) => {
       const elB = document.getElementById(`${prefix}B`);
       const elA = document.getElementById(`${prefix}A`);
@@ -11553,8 +11403,8 @@ window.SKILL_ICONS_DATA = {};
       clearSnapshotSlot("A");
     }
 
-    setShotStatus("A", "已將終點 B 的畫面與數值覆蓋為起點 A。", "success");
-    setShotStatus("B", "目前為上一輪基準值，可按「擷取終點 B 視窗」更新。", "");
+    setShotStatus("A", "已將 B 覆蓋至起點 A。", "success");
+    setShotStatus("B", "已覆蓋至 A，可重新擷取 B。", "");
   }
 
   function setupExpSync(slot) {
@@ -11565,18 +11415,18 @@ window.SKILL_ICONS_DATA = {};
 
     function syncFromPct() {
       const lv = Math.floor(Number(lvInput.value));
-      const row = levelMap.get(lv);
+      const total = getTotalExpForLevel(lv);
       const pct = Number(pctInput.value);
-      if (!row || !Number.isFinite(pct) || pct < 0) return;
-      expInput.value = String(Math.round(Number(row.nextExp) * (pct / 100)));
+      if (!total || !Number.isFinite(pct) || pct < 0) return;
+      expInput.value = String(Math.round(total * (pct / 100)));
     }
 
     function syncFromExp() {
       const lv = Math.floor(Number(lvInput.value));
-      const row = levelMap.get(lv);
+      const total = getTotalExpForLevel(lv);
       const expVal = parseGameNumber(expInput.value);
-      if (!row || !Number.isFinite(expVal) || expVal < 0 || Number(row.nextExp) <= 0) return;
-      pctInput.value = ((expVal / Number(row.nextExp)) * 100).toFixed(2);
+      if (!total || !Number.isFinite(expVal) || expVal < 0) return;
+      pctInput.value = ((expVal / total) * 100).toFixed(2);
     }
 
     pctInput.addEventListener("input", syncFromPct);
@@ -11606,11 +11456,18 @@ window.SKILL_ICONS_DATA = {};
       reOcrBtnA.addEventListener("click", () => {
         const img = document.getElementById("shotPreviewA");
         if (!img || !img.src) {
-          setShotStatus("A", "尚未抓拍視窗畫面，請先按「擷取起點 A 視窗」。", "warn");
+          setShotStatus("A", "尚未抓拍 A 視窗。", "warn");
           return;
         }
-        setShotStatus("A", "正在重新自動辨識起點 A 數值...", "working");
-        ocrQueue = ocrQueue.then(() => autoDetectAllFromSource(img, "A")).catch(() => {});
+        setShotStatus("A", "Lv / EXP 文자인식 중...", "working");
+        ocrQueue = ocrQueue.then(async () => {
+          try {
+            const res = await runKoreanHudOcrOnSource(img, "A");
+            setShotStatus("A", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
+          } catch (err) {
+            setShotStatus("A", err && err.message ? err.message : "辨識失敗。", "error");
+          }
+        });
       });
     }
 
@@ -11618,25 +11475,32 @@ window.SKILL_ICONS_DATA = {};
       reOcrBtnB.addEventListener("click", () => {
         const img = document.getElementById("shotPreviewB");
         if (!img || !img.src) {
-          setShotStatus("B", "尚未抓拍視窗畫面，請先按「擷取終點 B 視窗」。", "warn");
+          setShotStatus("B", "尚未抓拍 B 視窗。", "warn");
           return;
         }
-        setShotStatus("B", "正在重新自動辨識終點 B 數值...", "working");
-        ocrQueue = ocrQueue.then(() => autoDetectAllFromSource(img, "B")).catch(() => {});
+        setShotStatus("B", "Lv / EXP 文자인식 중...", "working");
+        ocrQueue = ocrQueue.then(async () => {
+          try {
+            const res = await runKoreanHudOcrOnSource(img, "B");
+            setShotStatus("B", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()}} (${res.pct.toFixed(2)}%)`, "success");
+          } catch (err) {
+            setShotStatus("B", err && err.message ? err.message : "辨識失敗。", "error");
+          }
+        });
       });
     }
   }
 
   function resolveSlotExp(slot) {
     const lv = Math.floor(Number(document.getElementById(`level${slot}`).value));
-    const row = levelMap.get(lv);
+    const total = getTotalExpForLevel(lv);
     const rawExp = parseGameNumber(document.getElementById(`exp${slot}`).value);
     if (Number.isFinite(rawExp) && rawExp >= 0) {
       return rawExp;
     }
     const rawPct = Number(document.getElementById(`expPct${slot}`).value);
-    if (row && Number.isFinite(rawPct) && rawPct >= 0) {
-      return Number(row.nextExp) * (rawPct / 100);
+    if (total && Number.isFinite(rawPct) && rawPct >= 0) {
+      return total * (rawPct / 100);
     }
     return NaN;
   }
@@ -11645,17 +11509,13 @@ window.SKILL_ICONS_DATA = {};
     if (lvA === lvB) {
       return expB - expA;
     }
-    const rowA = levelMap.get(lvA);
-    if (!rowA || !Number.isFinite(Number(rowA.nextExp))) {
-      return NaN;
-    }
-    let gained = Math.max(0, Number(rowA.nextExp) - expA);
+    const totalA = getTotalExpForLevel(lvA);
+    if (!totalA) return NaN;
+    let gained = Math.max(0, totalA - expA);
     for (let lv = lvA + 1; lv < lvB; lv += 1) {
-      const mid = levelMap.get(lv);
-      if (!mid || !Number.isFinite(Number(mid.nextExp))) {
-        return NaN;
-      }
-      gained += Number(mid.nextExp);
+      const midTotal = getTotalExpForLevel(lv);
+      if (!midTotal) return NaN;
+      gained += midTotal;
     }
     gained += Math.max(0, expB);
     return gained;
@@ -11663,17 +11523,13 @@ window.SKILL_ICONS_DATA = {};
 
   function computeExpNeededToReachLevel(curLv, curExp, targetLv) {
     if (targetLv <= curLv) return 0;
-    const rowCur = levelMap.get(curLv);
-    if (!rowCur || !Number.isFinite(Number(rowCur.nextExp))) {
-      return NaN;
-    }
-    let needed = Math.max(0, Number(rowCur.nextExp) - curExp);
+    const totalCur = getTotalExpForLevel(curLv);
+    if (!totalCur) return NaN;
+    let needed = Math.max(0, totalCur - curExp);
     for (let lv = curLv + 1; lv < targetLv; lv += 1) {
-      const row = levelMap.get(lv);
-      if (!row || !Number.isFinite(Number(row.nextExp))) {
-        return NaN;
-      }
-      needed += Number(row.nextExp);
+      const midTotal = getTotalExpForLevel(lv);
+      if (!midTotal) return NaN;
+      needed += midTotal;
     }
     return needed;
   }
@@ -11801,8 +11657,6 @@ window.SKILL_ICONS_DATA = {};
   function applyComputedOutputs({
     elapsedMinutes,
     expGain,
-    rpGain,
-    mesoGain,
     currentLv,
     currentExp,
     startDate,
@@ -11812,14 +11666,6 @@ window.SKILL_ICONS_DATA = {};
     const expPerHour = expPerMin * 60;
     const expPerDay = expPerHour * 24;
 
-    const rpPerMin = rpGain / elapsedMinutes;
-    const rpPerHour = rpPerMin * 60;
-    const rpPerDay = rpPerHour * 24;
-
-    const mesoPerMin = mesoGain / elapsedMinutes;
-    const mesoPerHour = mesoPerMin * 60;
-    const mesoPerDay = mesoPerHour * 24;
-
     latestMetrics = {
       level: currentLv,
       expPerMin,
@@ -11827,194 +11673,49 @@ window.SKILL_ICONS_DATA = {};
       expPerDay
     };
 
-    document.getElementById("outElapsed").textContent = formatDurationMinutes(elapsedMinutes);
-    document.getElementById("outExpGain").textContent = formatBig(expGain);
-    document.getElementById("outRpGain").textContent = formatBig(rpGain);
-    document.getElementById("outMesoGain").textContent = formatBig(mesoGain);
+    const elElapsed = document.getElementById("outElapsed");
+    const elExpGain = document.getElementById("outExpGain");
+    const elExpMin = document.getElementById("expPerMin");
+    const elExpHr = document.getElementById("expPerHour");
+    const elExpDay = document.getElementById("expPerDay");
 
-    document.getElementById("expPerMin").textContent = formatBig(expPerMin);
-    document.getElementById("expPerHour").textContent = formatBig(expPerHour);
-    document.getElementById("expPerDay").textContent = formatBig(expPerDay);
-
-    document.getElementById("rpPerMin").textContent = formatBig(rpPerMin);
-    document.getElementById("rpPerHour").textContent = formatBig(rpPerHour);
-    document.getElementById("rpPerDay").textContent = formatBig(rpPerDay);
-
-    document.getElementById("mesoPerMin").textContent = formatBig(mesoPerMin);
-    document.getElementById("mesoPerHour").textContent = formatBig(mesoPerHour);
-    document.getElementById("mesoPerDay").textContent = formatBig(mesoPerDay);
+    if (elElapsed) elElapsed.textContent = formatDurationMinutes(elapsedMinutes);
+    if (elExpGain) elExpGain.textContent = formatBig(expGain);
+    if (elExpMin) elExpMin.textContent = formatBig(expPerMin);
+    if (elExpHr) elExpHr.textContent = formatBig(expPerHour);
+    if (elExpDay) elExpDay.textContent = formatBig(expPerDay);
 
     renderNextFiveLevels(currentLv, currentExp, expPerMin, nowDate);
 
-    const rbStartRaw = document.getElementById("rebirthStartTime").value;
+    const rbStartRaw = document.getElementById("rebirthStartTime")?.value || "";
     const rbStartDate = parseDateTimeInput(rbStartRaw) || startDate;
-    const rpBonusPct = Number(document.getElementById("rpBonusPct").value) || 0;
-    const searchMaxLv = Math.min(350, Math.max(currentLv, Number(document.getElementById("searchMaxLv").value) || 350));
+    const rpBonusPct = Number(document.getElementById("rpBonusPct")?.value) || 0;
+    const searchMaxLv = Math.min(350, Math.max(currentLv, Number(document.getElementById("searchMaxLv")?.value) || 350));
 
     renderRebirthRecommendations(rbStartDate, nowDate, currentLv, currentExp, expPerMin, rpBonusPct, searchMaxLv);
   }
 
-  // === 即時視窗擷取（自動套用比例裁切，免手動框選） ===
+  // === 即時視窗擷取（使用韓版 Lv / EXP OCR） ===
   function syncCapLevelInfo() {
     const lvInput = document.getElementById("capLevel");
     const disp = document.getElementById("capNextExpDisp");
     if (!lvInput || !disp) return 0;
 
     const lv = Math.floor(Number(lvInput.value));
-    const row = levelMap.get(lv);
-    if (row && Number(row.nextExp) > 0) {
-      capState.levelExp = Number(row.nextExp);
-      disp.value = formatBig(capState.levelExp);
-      return capState.levelExp;
+    const total = getTotalExpForLevel(lv);
+    if (total > 0) {
+      disp.value = formatBig(total);
+      return total;
     }
-    capState.levelExp = 0;
-    disp.value = lv ? "無此等級資料 (僅收錄 200~350)" : "";
+    disp.value = lv ? "無此等級資料" : "";
     return 0;
-  }
-
-  function closeSmallGaps(arr, maxGap) {
-    const out = arr.slice();
-    let i = 0;
-    while (i < out.length) {
-      if (out[i]) {
-        i += 1;
-        continue;
-      }
-      const s = i;
-      while (i < out.length && !out[i]) i += 1;
-      const e = i - 1;
-      if (s > 0 && i < out.length && (e - s + 1) <= maxGap) {
-        for (let k = s; k <= e; k += 1) out[k] = true;
-      }
-    }
-    return out;
-  }
-
-  function captureBarPercent(img, w, h) {
-    const data = img.data;
-    const y1 = Math.max(0, h >= 10 ? Math.floor(h * 0.35) : (h >= 6 ? Math.floor(h * 0.30) : 0));
-    const y2 = Math.min(h, h >= 10 ? Math.ceil(h * 0.65) : (h >= 6 ? Math.ceil(h * 0.70) : h));
-    const rows = Math.max(1, y2 - y1);
-    const col = new Array(w).fill(0);
-
-    for (let y = y1; y < y2; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        const i = (y * w + x) * 4;
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const greenStrength = g - Math.max(r, b);
-        const strict = g >= 105 && greenStrength >= 35 && (g - r) >= 25 && (g - b) >= 35;
-        const lime = g >= 145 && r >= 60 && r <= 210 && b <= 150 && (g - b) >= 40 && (g - r) >= 12;
-        const dark = g >= 70 && r <= 135 && b <= 135 && (g - r) >= 22 && (g - b) >= 25;
-        if (strict || lime || dark) col[x] += 1;
-      }
-    }
-
-    let isGreen = col.map((c) => (c / rows) >= 0.28);
-    const closeW = Math.max(3, Math.min(11, Math.floor(w * 0.008)));
-    isGreen = closeSmallGaps(isGreen, closeW);
-
-    const first = isGreen.findIndex(Boolean);
-    if (first < 0) return capState.lastPercent || 0;
-
-    const gapNeed = Math.max(10, Math.floor(w * 0.025));
-    let empty = 0;
-    let endX = null;
-    for (let x = Math.max(first + 3, Math.floor(w * 0.01)); x < w; x += 1) {
-      if (isGreen[x]) {
-        empty = 0;
-      } else {
-        empty += 1;
-        if (empty >= gapNeed) {
-          endX = x - empty;
-          break;
-        }
-      }
-    }
-    if (endX === null) {
-      for (let x = w - 1; x >= 0; x -= 1) {
-        if (isGreen[x]) {
-          endX = x;
-          break;
-        }
-      }
-    }
-    if (endX === null) return capState.lastPercent || 0;
-    return Math.max(0, Math.min(100, ((endX + 1) / w) * 100));
-  }
-
-  function sanitizeCoinReading(prevVal, nextVal) {
-    if (!Number.isFinite(nextVal) || nextVal < 0) return null;
-    if (prevVal === null || !Number.isFinite(prevVal)) return nextVal;
-    if (prevVal > 0 && nextVal > prevVal * 50) return null;
-    if (prevVal > 100 && nextVal < prevVal * 0.2) return null;
-    return nextVal;
-  }
-
-  async function ocrCoinRatioRegion(video, ratioList, mode) {
-    const worker = await getOcrWorker();
-    for (const reg of ratioList) {
-      const c = makeScaledFilteredCanvas(video, reg, 6, mode);
-      const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
-      const val = extractCoinFromText(txt);
-      if (val !== null && val > 0) return val;
-    }
-    return null;
-  }
-
-  async function pollCoinsOnce(isInitial) {
-    if (capState.coinBusy || !capState.stream) return;
-    const video = document.getElementById("capVideo");
-    if (!video || !video.videoWidth) return;
-
-    capState.coinBusy = true;
-    try {
-      const startRpEl = document.getElementById("capStartRp");
-      const curRpEl = document.getElementById("capCurRp");
-      const startMesoEl = document.getElementById("capStartMeso");
-      const curMesoEl = document.getElementById("capCurMeso");
-
-      const rawRp = await ocrCoinRatioRegion(video, DEFAULT_RATIO_ROIS.rp, "bright");
-      const safeRp = sanitizeCoinReading(capState.lastValidRp, rawRp);
-      if (safeRp !== null) {
-        capState.lastValidRp = safeRp;
-        curRpEl.value = String(Math.round(safeRp));
-        if (isInitial || !startRpEl.value.trim()) {
-          startRpEl.value = String(Math.round(safeRp));
-        }
-      }
-
-      const rawMeso = await ocrCoinRatioRegion(video, DEFAULT_RATIO_ROIS.meso, "bright");
-      const safeMeso = sanitizeCoinReading(capState.lastValidMeso, rawMeso);
-      if (safeMeso !== null) {
-        capState.lastValidMeso = safeMeso;
-        curMesoEl.value = String(Math.round(safeMeso));
-        if (isInitial || !startMesoEl.value.trim()) {
-          startMesoEl.value = String(Math.round(safeMeso));
-        }
-      }
-    } finally {
-      capState.coinBusy = false;
-    }
-  }
-
-  function ensureCoinLoop() {
-    if (capState.coinTimer) {
-      clearInterval(capState.coinTimer);
-      capState.coinTimer = null;
-    }
-    if (!capState.stream) return;
-    pollCoinsOnce(true);
-    capState.coinTimer = setInterval(() => {
-      pollCoinsOnce(false);
-    }, COIN_OCR_INTERVAL_MS);
   }
 
   function resetCaptureCalc() {
     capState.startTime = 0;
-    capState.basePercent = null;
-    capState.lastPercent = null;
+    capState.baseExp = null;
+    capState.lastExp = null;
+    capState.lastLv = null;
     capState.lastSyncUiTime = 0;
     const pctEl = document.getElementById("capPercent");
     const elEl = document.getElementById("capElapsed");
@@ -12030,116 +11731,69 @@ window.SKILL_ICONS_DATA = {};
     }
   }
 
-  function getCaptureCoinDeltas() {
-    const sRp = parseGameNumber(document.getElementById("capStartRp").value);
-    const cRp = parseGameNumber(document.getElementById("capCurRp").value);
-    const sMeso = parseGameNumber(document.getElementById("capStartMeso").value);
-    const cMeso = parseGameNumber(document.getElementById("capCurMeso").value);
-
-    const rpGain = (Number.isFinite(sRp) && Number.isFinite(cRp)) ? (cRp - sRp) : 0;
-    const mesoGain = (Number.isFinite(sMeso) && Number.isFinite(cMeso)) ? (cMeso - sMeso) : 0;
-    return { rpGain, mesoGain };
-  }
-
-  function detectCaptureFrame() {
+  async function pollKoreanCaptureTick() {
+    if (capState.ocrBusy || !capState.stream) return;
     const video = document.getElementById("capVideo");
-    const canvas = document.getElementById("capCanvas");
-    if (!capState.rois.exp || !video || !canvas || !video.videoWidth) return;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
 
-    const rExp = capState.rois.exp;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const img = ctx.getImageData(rExp.x, rExp.y, rExp.w, rExp.h);
-    const raw = captureBarPercent(img, rExp.w, rExp.h);
-    if (raw === null || !Number.isFinite(raw)) return;
+    capState.ocrBusy = true;
+    try {
+      const res = await runKoreanHudOcrOnSource(video, null);
+      const lvInput = document.getElementById("capLevel");
+      if (lvInput) lvInput.value = String(res.lv);
+      syncCapLevelInfo();
 
-    let percent;
-    if (capState.lastPercent === null) {
-      percent = raw;
-    } else {
-      const diff = raw - capState.lastPercent;
-      if (diff < -1.5 || Math.abs(diff) > 8) {
-        percent = capState.lastPercent;
-      } else {
-        percent = capState.lastPercent * CAP_SMOOTH_ALPHA + raw * (1 - CAP_SMOOTH_ALPHA);
+      if (!capState.startTime) capState.startTime = performance.now();
+      if (capState.baseExp === null || capState.lastLv !== res.lv) {
+        capState.baseExp = res.current;
+        capState.lastLv = res.lv;
       }
-    }
+      capState.lastExp = res.current;
 
-    capState.lastPercent = percent;
-    if (capState.basePercent === null || percent < capState.basePercent) {
-      capState.basePercent = percent;
-    }
+      const nowPerf = performance.now();
+      const elapsedSec = Math.max(0.2, (nowPerf - capState.startTime) / 1000);
+      const gainedExp = Math.max(0, res.current - capState.baseExp);
+      const expMin = (gainedExp / elapsedSec) * 60;
 
-    const nowPerf = performance.now();
-    const elapsedSec = (nowPerf - capState.startTime) / 1000;
-    const gainedPercent = Math.max(0, percent - capState.basePercent);
-    const lvlExp = syncCapLevelInfo();
-    const expGain = lvlExp * (gainedPercent / 100);
-    const expMin = expGain / Math.max(0.001, elapsedSec) * 60;
+      const pctEl = document.getElementById("capPercent");
+      const elEl = document.getElementById("capElapsed");
+      const minEl = document.getElementById("capExpMin");
+      const fillEl = document.getElementById("capBarFill");
+      if (pctEl) pctEl.textContent = `${res.pct.toFixed(2)}%`;
+      if (elEl) elEl.textContent = formatHms(elapsedSec);
+      if (minEl) minEl.textContent = formatCompactUnit(expMin);
+      if (fillEl) fillEl.style.width = `${res.pct.toFixed(2)}%`;
 
-    document.getElementById("capPercent").textContent = `${percent.toFixed(2)}%`;
-    document.getElementById("capElapsed").textContent = formatHms(elapsedSec);
-    document.getElementById("capExpMin").textContent = formatCompactUnit(expMin);
-    document.getElementById("capBarFill").style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      setCapStatus(`辨識中 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
 
-    if (lvlExp > 0 && elapsedSec >= 0.5 && (nowPerf - capState.lastSyncUiTime) >= 1000) {
-      capState.lastSyncUiTime = nowPerf;
-      const lv = Math.floor(Number(document.getElementById("capLevel").value));
-      const nowDate = new Date();
-      const startDate = new Date(nowDate.getTime() - elapsedSec * 1000);
-      const currentExp = lvlExp * (percent / 100);
-      const { rpGain, mesoGain } = getCaptureCoinDeltas();
-
-      setError("");
-      applyComputedOutputs({
-        elapsedMinutes: elapsedSec / 60,
-        expGain,
-        rpGain,
-        mesoGain,
-        currentLv: lv,
-        currentExp,
-        startDate,
-        nowDate
-      });
-    }
-  }
-
-  function buildAutoRoisFromVideoSize(vw, vh) {
-    const expReg = DEFAULT_RATIO_ROIS.exp[2];
-    const rpReg = DEFAULT_RATIO_ROIS.rp[0];
-    const mesoReg = DEFAULT_RATIO_ROIS.meso[0];
-    return {
-      exp: {
-        x: Math.round(expReg.x * vw),
-        y: Math.round(expReg.y * vh),
-        w: Math.max(10, Math.round(expReg.w * vw)),
-        h: Math.max(4, Math.round(expReg.h * vh))
-      },
-      rp: {
-        x: Math.round(rpReg.x * vw),
-        y: Math.round(rpReg.y * vh),
-        w: Math.max(10, Math.round(rpReg.w * vw)),
-        h: Math.max(6, Math.round(rpReg.h * vh))
-      },
-      meso: {
-        x: Math.round(mesoReg.x * vw),
-        y: Math.round(mesoReg.y * vh),
-        w: Math.max(10, Math.round(mesoReg.w * vw)),
-        h: Math.max(6, Math.round(mesoReg.h * vh))
+      if (elapsedSec >= 0.5 && (nowPerf - capState.lastSyncUiTime) >= 1000) {
+        capState.lastSyncUiTime = nowPerf;
+        const nowDate = new Date();
+        const startDate = new Date(nowDate.getTime() - elapsedSec * 1000);
+        setError("");
+        applyComputedOutputs({
+          elapsedMinutes: elapsedSec / 60,
+          expGain: gainedExp,
+          currentLv: res.lv,
+          currentExp: res.current,
+          startDate,
+          nowDate
+        });
       }
-    };
+    } catch (err) {
+      setCapStatus(err && err.message ? err.message : "辨識中...", "warn");
+    } finally {
+      capState.ocrBusy = false;
+    }
   }
 
   function startCaptureDetect() {
-    const lvlExp = syncCapLevelInfo();
-    if (!lvlExp || lvlExp <= 0) {
-      setCapStatus("請先輸入有效等級（Lv. 200 ~ 350）。", "warn");
-      return;
-    }
     capState.startTime = performance.now();
     if (capState.timer) clearInterval(capState.timer);
-    capState.timer = setInterval(detectCaptureFrame, CAP_INTERVAL_MS);
-    detectCaptureFrame();
+    capState.timer = setInterval(() => {
+      pollKoreanCaptureTick();
+    }, 1500);
+    pollKoreanCaptureTick();
   }
 
   function stopWindowCapture() {
@@ -12152,19 +11806,18 @@ window.SKILL_ICONS_DATA = {};
       clearInterval(capState.timer);
       capState.timer = null;
     }
-    if (capState.coinTimer) {
-      clearInterval(capState.coinTimer);
-      capState.coinTimer = null;
-    }
-    capState.rois.exp = null;
-    capState.rois.rp = null;
-    capState.rois.meso = null;
-    capState.lastValidRp = null;
-    capState.lastValidMeso = null;
+    capState.startTime = 0;
+    capState.baseExp = null;
+    capState.lastExp = null;
+    capState.lastLv = null;
+    capState.ocrBusy = false;
 
-    document.getElementById("capStartBtn").disabled = false;
-    document.getElementById("capStopBtn").disabled = true;
-    document.getElementById("capRecalcBtn").disabled = true;
+    const startBtn = document.getElementById("capStartBtn");
+    const stopBtn = document.getElementById("capStopBtn");
+    const recalcBtn = document.getElementById("capRecalcBtn");
+    if (startBtn) startBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = true;
+    if (recalcBtn) recalcBtn.disabled = true;
     setCapStatus("已停止視窗擷取。", "");
   }
 
@@ -12178,38 +11831,16 @@ window.SKILL_ICONS_DATA = {};
 
     if (!startBtn || !canvas || !video) return;
 
-    function drawBoxWithLabel(ctx, rect, color, text, lw) {
-      if (!rect) return;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
-      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-      ctx.fillStyle = color;
-      ctx.font = `bold ${Math.max(12, Math.round(lw * 4))}px sans-serif`;
-      ctx.fillText(text, rect.x + 4, Math.max(16, rect.y - 6));
-    }
-
     function drawLoop() {
       if (!capState.stream) return;
-      if (!video.videoWidth) {
+      if (!video.videoWidth || !video.videoHeight) {
         capState.raf = requestAnimationFrame(drawLoop);
         return;
       }
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
-      if (!capState.rois.exp) {
-        capState.rois = buildAutoRoisFromVideoSize(canvas.width, canvas.height);
-        resetCaptureCalc();
-        startCaptureDetect();
-        ensureCoinLoop();
-      }
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const lw = Math.max(3, Math.round(canvas.width / 500));
-      drawBoxWithLabel(ctx, capState.rois.exp, "#48d6a1", "經驗條", lw);
-      drawBoxWithLabel(ctx, capState.rois.rp, "#ff7081", "紅寶石", lw);
-      drawBoxWithLabel(ctx, capState.rois.meso, "#ffd36a", "楓幣", lw);
-
       capState.raf = requestAnimationFrame(drawLoop);
     }
 
@@ -12217,63 +11848,49 @@ window.SKILL_ICONS_DATA = {};
       lvInput.addEventListener("input", syncCapLevelInfo);
     }
 
-    ["capStartRp", "capCurRp", "capStartMeso", "capCurMeso"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("change", () => {
-          if (capState.rois.exp && capState.lastPercent !== null && capState.basePercent !== null) {
-            capState.lastSyncUiTime = 0;
-            detectCaptureFrame();
-          }
-        });
-      }
-    });
-
     startBtn.addEventListener("click", async () => {
-      const lvlExp = syncCapLevelInfo();
-      if (!lvlExp || lvlExp <= 0) {
-        setCapStatus("請先輸入有效等級（Lv. 200 ~ 350）再開始擷取。", "warn");
-        return;
-      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        setCapStatus("目前瀏覽器不支援視窗擷取（請使用桌面版 Chrome / Edge）。", "warn");
+        setCapStatus("目前瀏覽器不支援視窗擷取。", "warn");
         return;
       }
       try {
+        setCapStatus("請選擇遊戲／模擬器視窗...", "working");
         capState.stream = await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: { ideal: 10, max: 30 } },
           audio: false
         });
         video.srcObject = capState.stream;
         await video.play();
-        stopBtn.disabled = false;
-        recalcBtn.disabled = false;
+
+        if (stopBtn) stopBtn.disabled = false;
+        if (recalcBtn) recalcBtn.disabled = false;
         startBtn.disabled = true;
+
+        resetCaptureCalc();
         drawLoop();
-        setCapStatus("已開始視窗擷取，自動套用比例裁切偵測經驗條、紅寶石與楓幣。", "success");
+        startCaptureDetect();
         capState.stream.getVideoTracks()[0].addEventListener("ended", stopWindowCapture);
       } catch (_) {
-        setCapStatus("擷取已取消或未取得視窗權限。", "warn");
+        setCapStatus("已取消視窗選擇。", "warn");
       }
     });
 
-    recalcBtn.addEventListener("click", () => {
-      if (!capState.rois.exp) return;
-      capState.basePercent = capState.lastPercent;
-      capState.startTime = performance.now();
-      capState.lastSyncUiTime = 0;
-      if (capState.lastValidRp !== null) {
-        document.getElementById("capStartRp").value = String(Math.round(capState.lastValidRp));
-      }
-      if (capState.lastValidMeso !== null) {
-        document.getElementById("capStartMeso").value = String(Math.round(capState.lastValidMeso));
-      }
-      document.getElementById("capElapsed").textContent = "00:00:00";
-      document.getElementById("capExpMin").textContent = "0";
-      setCapStatus("已重置起點（含紅寶石/楓幣基準），重新計算中。", "success");
-    });
+    if (recalcBtn) {
+      recalcBtn.addEventListener("click", () => {
+        capState.baseExp = capState.lastExp;
+        capState.startTime = performance.now();
+        capState.lastSyncUiTime = 0;
+        const elEl = document.getElementById("capElapsed");
+        const minEl = document.getElementById("capExpMin");
+        if (elEl) elEl.textContent = "00:00:00";
+        if (minEl) minEl.textContent = "0";
+        setCapStatus("已重置起點。", "success");
+      });
+    }
 
-    stopBtn.addEventListener("click", stopWindowCapture);
+    if (stopBtn) {
+      stopBtn.addEventListener("click", stopWindowCapture);
+    }
   }
 
   // === 效率紀錄表（localStorage 持久化 + 單筆刪除 + 全部清除） ===
@@ -12314,19 +11931,15 @@ window.SKILL_ICONS_DATA = {};
     `).join("");
   }
 
-  function calculateFromScreenshots() {
+  function calculateFromSnapshots() {
     setError("");
 
-    const dateA = parseDateTimeInput(document.getElementById("timeA").value);
-    const dateB = parseDateTimeInput(document.getElementById("timeB").value);
-    const lvA = Math.floor(Number(document.getElementById("levelA").value));
-    const lvB = Math.floor(Number(document.getElementById("levelB").value));
+    const dateA = parseDateTimeInput(document.getElementById("timeA")?.value || "");
+    const dateB = parseDateTimeInput(document.getElementById("timeB")?.value || "");
+    const lvA = Math.floor(Number(document.getElementById("levelA")?.value || 0));
+    const lvB = Math.floor(Number(document.getElementById("levelB")?.value || 0));
     const expA = resolveSlotExp("A");
     const expB = resolveSlotExp("B");
-    const rpA = parseGameNumber(document.getElementById("rpA").value);
-    const rpB = parseGameNumber(document.getElementById("rpB").value);
-    const mesoA = parseGameNumber(document.getElementById("mesoA").value);
-    const mesoB = parseGameNumber(document.getElementById("mesoB").value);
 
     if (!dateA || !dateB) {
       setError("請輸入正確的起點與終點時間（例如：2026-12-14 18:00:00 或 1800）。");
@@ -12355,19 +11968,9 @@ window.SKILL_ICONS_DATA = {};
       return;
     }
 
-    const safeRpA = Number.isFinite(rpA) ? rpA : 0;
-    const safeRpB = Number.isFinite(rpB) ? rpB : safeRpA;
-    const rpGain = safeRpB - safeRpA;
-
-    const safeMesoA = Number.isFinite(mesoA) ? mesoA : 0;
-    const safeMesoB = Number.isFinite(mesoB) ? mesoB : safeMesoA;
-    const mesoGain = safeMesoB - safeMesoA;
-
     applyComputedOutputs({
       elapsedMinutes: diffMs / 60000,
       expGain,
-      rpGain,
-      mesoGain,
       currentLv: lvB,
       currentExp: expB,
       startDate: dateA,
@@ -12378,36 +11981,32 @@ window.SKILL_ICONS_DATA = {};
   function calculateAll() {
     if (activeExpSubtab === "capture") {
       setError("");
-      const lvlExp = syncCapLevelInfo();
-      const lv = Math.floor(Number(document.getElementById("capLevel").value));
-      if (!lvlExp || !Number.isFinite(lv) || lv < 200 || lv > 350) {
-        setError("請先在視窗擷取分頁輸入有效等級（Lv. 200 ~ 350）。");
+      const lv = Math.floor(Number(document.getElementById("capLevel")?.value || 0));
+      const totalExp = getTotalExpForLevel(lv);
+      if (!totalExp || !Number.isFinite(lv) || lv < 200 || lv > 350) {
+        setError("請先在即時視窗擷取取得或輸入有效等級（Lv. 200 ~ 350）。");
         return;
       }
-      if (!capState.rois.exp || capState.lastPercent === null || capState.basePercent === null) {
-        setError("請先開始視窗擷取，系統會自動依比例偵測經驗條。");
+      if (capState.lastExp === null || capState.baseExp === null) {
+        setError("請先開始即時視窗擷取並等待辨識經驗。");
         return;
       }
       const elapsedSec = Math.max(0.2, (performance.now() - capState.startTime) / 1000);
-      const gainedPercent = Math.max(0, capState.lastPercent - capState.basePercent);
-      const expGain = lvlExp * (gainedPercent / 100);
+      const gainedExp = Math.max(0, capState.lastExp - capState.baseExp);
       const nowDate = new Date();
       const startDate = new Date(nowDate.getTime() - elapsedSec * 1000);
-      const { rpGain, mesoGain } = getCaptureCoinDeltas();
 
       applyComputedOutputs({
         elapsedMinutes: elapsedSec / 60,
-        expGain,
-        rpGain,
-        mesoGain,
+        expGain: gainedExp,
         currentLv: lv,
-        currentExp: lvlExp * (capState.lastPercent / 100),
+        currentExp: capState.lastExp,
         startDate,
         nowDate
       });
       return;
     }
-    calculateFromScreenshots();
+    calculateFromSnapshots();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -12445,8 +12044,8 @@ window.SKILL_ICONS_DATA = {};
         }
         setError("");
         const fallbackLv = activeExpSubtab === "capture"
-          ? Math.floor(Number(document.getElementById("capLevel").value))
-          : Math.floor(Number(document.getElementById("levelB").value));
+          ? Math.floor(Number(document.getElementById("capLevel")?.value || 0))
+          : Math.floor(Number(document.getElementById("levelB")?.value || 0));
         const lv = latestMetrics.level || fallbackLv || 0;
 
         const logs = loadLogs();
