@@ -1887,43 +1887,30 @@ td:first-child {
         </div>
 
         <div class="exp-subnav" role="tablist" aria-label="經驗計算方式切換">
-          <button id="subtab-exp-shot" class="subtab-btn active" type="button" role="tab" aria-selected="true" data-exp-subtab="shot">貼截圖計算</button>
-          <button id="subtab-exp-capture" class="subtab-btn" type="button" role="tab" aria-selected="false" data-exp-subtab="capture">視窗擷取計算</button>
+          <button id="subtab-exp-shot" class="subtab-btn active" type="button" role="tab" aria-selected="true" data-exp-subtab="shot">起點／終點視窗抓拍</button>
+          <button id="subtab-exp-capture" class="subtab-btn" type="button" role="tab" aria-selected="false" data-exp-subtab="capture">即時視窗擷取</button>
         </div>
 
-        <!-- 子分頁 A：貼截圖計算 -->
+        <!-- 子分頁 A：起點／終點視窗抓拍（免手動框選） -->
         <div id="exp-subpanel-shot" class="exp-subpanel active">
           <div class="calc-grid">
             <article class="card calc-card">
               <div class="card-head">
-                <h3>起點截圖（截圖 A）</h3>
+                <h3>起點視窗抓拍（A）</h3>
                 <div class="head-actions">
-                  <button id="shotUploadBtnA" class="btn small-btn upload-mini-btn" type="button">上傳圖片</button>
-                  <input id="shotFileA" type="file" accept="image/*" hidden>
+                  <button id="capWinBtnA" class="btn small-btn primary" type="button">擷取起點 A 視窗</button>
+                  <button id="reOcrBtnA" class="btn small-btn view-toggle" type="button">重新辨識</button>
                   <span class="tag-pill">起點基準</span>
                 </div>
               </div>
-              <div id="shotZoneA" class="shot-zone" tabindex="0" role="button" aria-label="貼上起點截圖 A（Ctrl+V）">
-                <div class="shot-zone-icon">📋</div>
-                <b>點此後按 Ctrl+V 貼上截圖 A（可直接覆蓋）</b>
-                <span>貼上自動記錄時間 · 框選後自動判讀選取範圍</span>
-              </div>
               <div id="shotPreviewWrapA" class="preview-wrap hidden">
                 <div id="roiStageA" class="roi-stage">
-                  <img id="shotPreviewA" class="preview" alt="起點截圖 A 預覽">
-                  <canvas id="roiOverlayA" class="roi-overlay"></canvas>
+                  <img id="shotPreviewA" class="preview" alt="起點視窗 A 抓拍預覽">
                 </div>
-                <button id="shotClearA" class="shot-trash" type="button">清除圖片</button>
-              </div>
-              <div class="roi-actions">
-                <button id="roiBtnLvA" class="btn small-btn roi-btn" type="button" data-slot="A" data-field="lv">框選等級</button>
-                <button id="roiBtnExpA" class="btn small-btn roi-btn" type="button" data-slot="A" data-field="exp">框選經驗條</button>
-                <button id="roiBtnRpA" class="btn small-btn roi-btn" type="button" data-slot="A" data-field="rp">框選紅寶石</button>
-                <button id="roiBtnMesoA" class="btn small-btn roi-btn" type="button" data-slot="A" data-field="meso">框選楓幣</button>
-                <button id="roiReadAllA" class="btn small-btn primary" type="button">判讀已框選區</button>
+                <button id="shotClearA" class="shot-trash" type="button">清除畫面</button>
               </div>
               <div class="hint-bar">
-                <span id="shotStatusA" class="ocr-status">尚未放入截圖 A。</span>
+                <span id="shotStatusA" class="ocr-status">按下「擷取起點 A 視窗」選擇遊戲視窗，自動辨識等級、經驗、紅寶石與楓幣。</span>
               </div>
               <div class="fields">
                 <div class="field full">
@@ -1932,58 +1919,45 @@ td:first-child {
                 </div>
                 <div class="field">
                   <label for="levelA">起點等級 (Lv. 200~350)</label>
-                  <input id="levelA" type="number" min="200" max="350" placeholder="例：321">
+                  <input id="levelA" type="number" min="200" max="350" placeholder="例：248">
                 </div>
                 <div class="field">
                   <label for="expPctA">起點經驗進度 (%)</label>
-                  <input id="expPctA" type="number" min="0" max="100" step="0.01" placeholder="例：53.32">
+                  <input id="expPctA" type="number" min="0" max="100" step="0.01" placeholder="例：33.69">
                 </div>
                 <div class="field full">
                   <label for="expA">起點目前 EXP（該級 0 起算，與上方 % 自動連動）</label>
-                  <input id="expA" type="text" inputmode="decimal" placeholder="例：1207426660956 或 1.2兆">
+                  <input id="expA" type="text" inputmode="decimal" placeholder="例：12053846155">
                 </div>
                 <div class="field">
                   <label for="rpA">起點紅寶石數量</label>
-                  <input id="rpA" type="text" inputmode="decimal" placeholder="例：155822">
+                  <input id="rpA" type="text" inputmode="decimal" placeholder="例：134083">
                 </div>
                 <div class="field">
                   <label for="mesoA">起點楓幣數量</label>
-                  <input id="mesoA" type="text" inputmode="decimal" placeholder="例：13186047186 或 131.8億">
+                  <input id="mesoA" type="text" inputmode="decimal" placeholder="例：8522434814">
                 </div>
               </div>
             </article>
 
             <article class="card calc-card">
               <div class="card-head">
-                <h3>終點截圖（截圖 B）</h3>
+                <h3>終點視窗抓拍（B）</h3>
                 <div class="head-actions">
-                  <button id="copyBToABtn" class="btn small-btn view-toggle" type="button" title="將目前終點 B 的截圖與數值覆蓋為起點 A">← 覆蓋至起點 A</button>
-                  <button id="shotUploadBtnB" class="btn small-btn upload-mini-btn" type="button">上傳圖片</button>
-                  <input id="shotFileB" type="file" accept="image/*" hidden>
+                  <button id="copyBToABtn" class="btn small-btn view-toggle" type="button" title="將目前終點 B 的數值與畫面覆蓋為起點 A">← 覆蓋至起點 A</button>
+                  <button id="capWinBtnB" class="btn small-btn primary" type="button">擷取終點 B 視窗</button>
+                  <button id="reOcrBtnB" class="btn small-btn view-toggle" type="button">重新辨識</button>
                   <span class="tag-pill alt">練功後狀態</span>
                 </div>
               </div>
-              <div id="shotZoneB" class="shot-zone" tabindex="0" role="button" aria-label="貼上終點截圖 B（Ctrl+V）">
-                <div class="shot-zone-icon">📋</div>
-                <b>點此後按 Ctrl+V 貼上截圖 B（可直接覆蓋）</b>
-                <span>貼上後會自動套用先前框選比例，也可隨時按按鈕重框</span>
-              </div>
               <div id="shotPreviewWrapB" class="preview-wrap hidden">
                 <div id="roiStageB" class="roi-stage">
-                  <img id="shotPreviewB" class="preview" alt="終點截圖 B 預覽">
-                  <canvas id="roiOverlayB" class="roi-overlay"></canvas>
+                  <img id="shotPreviewB" class="preview" alt="終點視窗 B 抓拍預覽">
                 </div>
-                <button id="shotClearB" class="shot-trash" type="button">清除圖片</button>
-              </div>
-              <div class="roi-actions">
-                <button id="roiBtnLvB" class="btn small-btn roi-btn" type="button" data-slot="B" data-field="lv">框選等級</button>
-                <button id="roiBtnExpB" class="btn small-btn roi-btn" type="button" data-slot="B" data-field="exp">框選經驗條</button>
-                <button id="roiBtnRpB" class="btn small-btn roi-btn" type="button" data-slot="B" data-field="rp">框選紅寶石</button>
-                <button id="roiBtnMesoB" class="btn small-btn roi-btn" type="button" data-slot="B" data-field="meso">框選楓幣</button>
-                <button id="roiReadAllB" class="btn small-btn primary" type="button">判讀已框選區</button>
+                <button id="shotClearB" class="shot-trash" type="button">清除畫面</button>
               </div>
               <div class="hint-bar">
-                <span id="shotStatusB" class="ocr-status">尚未放入截圖 B。</span>
+                <span id="shotStatusB" class="ocr-status">按下「擷取終點 B 視窗」選擇遊戲視窗，自動辨識等級、經驗、紅寶石與楓幣。</span>
               </div>
               <div class="fields">
                 <div class="field full">
@@ -1992,41 +1966,41 @@ td:first-child {
                 </div>
                 <div class="field">
                   <label for="levelB">終點等級 (Lv. 200~350)</label>
-                  <input id="levelB" type="number" min="200" max="350" placeholder="例：321">
+                  <input id="levelB" type="number" min="200" max="350" placeholder="例：248">
                 </div>
                 <div class="field">
                   <label for="expPctB">終點經驗進度 (%)</label>
-                  <input id="expPctB" type="number" min="0" max="100" step="0.01" placeholder="例：68.45">
+                  <input id="expPctB" type="number" min="0" max="100" step="0.01" placeholder="例：40.12">
                 </div>
                 <div class="field full">
                   <label for="expB">終點目前 EXP（該級 0 起算，與上方 % 自動連動）</label>
-                  <input id="expB" type="text" inputmode="decimal" placeholder="例：1550046554251 或 1.55兆">
+                  <input id="expB" type="text" inputmode="decimal" placeholder="例：14353766183">
                 </div>
                 <div class="field">
                   <label for="rpB">終點紅寶石數量</label>
-                  <input id="rpB" type="text" inputmode="decimal" placeholder="例：158200">
+                  <input id="rpB" type="text" inputmode="decimal" placeholder="例：135200">
                 </div>
                 <div class="field">
                   <label for="mesoB">終點楓幣數量</label>
-                  <input id="mesoB" type="text" inputmode="decimal" placeholder="例：14500000000 或 145億">
+                  <input id="mesoB" type="text" inputmode="decimal" placeholder="例：8650000000">
                 </div>
               </div>
             </article>
           </div>
         </div>
 
-        <!-- 子分頁 B：視窗擷取計算 -->
+        <!-- 子分頁 B：即時視窗擷取（自動套用比例裁切，免手動框選） -->
         <div id="exp-subpanel-capture" class="exp-subpanel">
           <div class="cap-grid">
             <article class="card calc-card">
               <div class="card-head">
-                <h3>即時視窗擷取（經驗 · 紅寶石 · 金幣）</h3>
-                <span class="tag-pill alt">經驗 0.2s · 幣值 15s</span>
+                <h3>即時視窗擷取（經驗 · 紅寶石 · 楓幣）</h3>
+                <span class="tag-pill alt">自動比例 · 經驗 0.2s · 幣值 15s</span>
               </div>
               <div class="fields">
                 <div class="field">
                   <label for="capLevel">目前等級 (Lv. 200~350)</label>
-                  <input id="capLevel" type="number" min="200" max="350" placeholder="例：321">
+                  <input id="capLevel" type="number" min="200" max="350" placeholder="例：248">
                 </div>
                 <div class="field">
                   <label for="capNextExpDisp">升級所需總經驗（自動帶入）</label>
@@ -2038,12 +2012,6 @@ td:first-child {
                 <button id="capStartBtn" class="btn primary" type="button">開始擷取</button>
                 <button id="capRecalcBtn" class="btn" type="button" disabled>重置起點</button>
                 <button id="capStopBtn" class="btn danger" type="button" disabled>停止</button>
-              </div>
-
-              <div class="cap-roi-btns">
-                <button id="capSelectRoiBtn" class="btn small-btn view-toggle" type="button" disabled>框選經驗條</button>
-                <button id="capSelectRpBtn" class="btn small-btn" type="button" disabled>框選紅寶石</button>
-                <button id="capSelectMesoBtn" class="btn small-btn" type="button" disabled>框選金幣</button>
               </div>
 
               <div class="cap-stats">
@@ -2072,27 +2040,27 @@ td:first-child {
                   <input id="capCurRp" type="text" inputmode="decimal" placeholder="尚未偵測">
                 </div>
                 <div class="field">
-                  <label for="capStartMeso">起點金幣（自動抓或手改）</label>
+                  <label for="capStartMeso">起點楓幣（自動抓或手改）</label>
                   <input id="capStartMeso" type="text" inputmode="decimal" placeholder="尚未設定">
                 </div>
                 <div class="field">
-                  <label for="capCurMeso">目前金幣（每 15s 偵測）</label>
+                  <label for="capCurMeso">目前楓幣（每 15s 偵測）</label>
                   <input id="capCurMeso" type="text" inputmode="decimal" placeholder="尚未偵測">
                 </div>
               </div>
 
               <div class="hint-bar">
-                <span id="capStatus" class="ocr-status">請先輸入等級，按「開始擷取」後框選經驗條、紅寶石或金幣。</span>
+                <span id="capStatus" class="ocr-status">請先輸入等級，再按「開始擷取」選擇遊戲視窗。</span>
               </div>
               <p style="margin:4px 0 0;font-size:11px;color:var(--muted);line-height:1.55">
-                經驗條每 0.2s 偵測（平滑 0.9）；紅寶石與金幣每 15s 純數字 OCR 一次並防跳動，也可直接手改欄位數值；按 <b>ESC</b> 可取消框選。
+                免手動框選：系統自動依畫面比例裁切經驗條（每 0.2s 偵測、平滑 0.9）與上方紅寶石／楓幣（每 15s 辨識並防跳動），欄位皆可手動微調。
               </p>
             </article>
 
             <article class="card calc-card">
               <div class="card-head">
-                <h3>即時畫面預覽與範圍框選</h3>
-                <span class="tag-pill">綠=經驗 · 紅=紅寶石 · 黃=金幣</span>
+                <h3>即時視窗預覽（自動比例框）</h3>
+                <span class="tag-pill">綠=經驗條 · 紅=紅寶石 · 黃=楓幣</span>
               </div>
               <div class="cap-viewer">
                 <canvas id="capCanvas"></canvas>
@@ -2101,7 +2069,6 @@ td:first-child {
             </article>
           </div>
         </div>
-
         <div class="card rb-options">
           <div class="fields fields-4">
             <div class="field">
@@ -2240,7 +2207,7 @@ td:first-child {
           <div>
             <h2>減傷越等與怪物推薦</h2>
             <p>
-              先整理職業、武器與技能階級設定；減傷與越等計算公式目前規劃中，尚未套用自動判定。
+              依據等差無視 % 與角色狀態（潛能線數、攻擊/魔攻、技能最高階級、累積 RP）估算可越等挑戰的怪物等級與推薦目標。
             </p>
           </div>
         </div>
@@ -2252,7 +2219,6 @@ td:first-child {
               <button id="drResetBtn" class="btn danger small-btn" type="button">重設參數</button>
             </div>
             <div class="fields">
-              <!-- 第一排：角色等級、等差無視 -->
               <div class="field">
                 <label for="drBaseLevel">角色等級</label>
                 <input id="drBaseLevel" type="number" min="1" max="400" value="250">
@@ -2261,38 +2227,58 @@ td:first-child {
                 <label for="drIgnorePct">等差無視 (%)</label>
                 <input id="drIgnorePct" type="number" min="0" max="100" step="0.1" value="40">
               </div>
-
-              <!-- 第二排：職業、武器類型（已移除潛能） -->
+              <div class="field">
+                <label for="drLineMode">潛能線數</label>
+                <select id="drLineMode">
+                  <option value="3L">3L</option>
+                  <option value="2L">2L</option>
+                  <option value="none">無</option>
+                </select>
+              </div>
               <div class="field">
                 <label for="drJob">職業</label>
                 <select id="drJob">
-                  <option value="戰士">戰士</option>
-                  <option value="法師">法師</option>
-                  <option value="弓箭手">弓箭手</option>
+                  <option value="法師">法師（算魔力）</option>
                   <option value="盜賊">盜賊</option>
+                  <option value="神偷">神偷</option>
+                  <option value="弓手">弓手</option>
+                  <option value="戰士">戰士</option>
                 </select>
               </div>
               <div class="field">
                 <label for="drWeapon">武器類型</label>
                 <select id="drWeapon">
-                  <option value="劍">劍</option>
+                  <option value="一般">一般</option>
+                  <option value="短刀">短刀</option>
+                  <option value="拳套">拳套</option>
+                  <option value="弩">弩</option>
+                  <option value="魔靈杖">魔靈杖</option>
                 </select>
               </div>
-
-              <!-- 第三排：最高技能等級、攻擊力/魔力 -->
               <div class="field">
-                <label for="drSkillMaxTier">最高技能等級</label>
+                <label for="drAttackPower">表攻 / 魔力</label>
+                <input id="drAttackPower" type="number" min="0" step="1" value="10000">
+              </div>
+              <div class="field">
+                <label for="drSkillMaxTier">技能最高階級</label>
                 <select id="drSkillMaxTier">
-                  <option value="SSS以下">SSS以下</option>
-                  <option value="全SSS">全SSS</option>
-                  <option value="全L">全L</option>
-                  <option value="全LL">全LL</option>
-                  <option value="全LLL">全LLL</option>
+                  <option value="LLL">LLL</option>
+                  <option value="LL">LL</option>
+                  <option value="L">L</option>
+                  <option value="SSS">SSS</option>
+                  <option value="SS">SS</option>
+                  <option value="S">S</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="F">F</option>
                 </select>
               </div>
               <div class="field">
-                <label id="drAttackLabel" for="drAttackPower">攻擊力</label>
-                <input id="drAttackPower" type="number" min="0" step="1" value="0" placeholder="輸入攻擊力數值">
+                <label for="drAccumulatedRp">累積 RP</label>
+                <input id="drAccumulatedRp" type="number" min="0" step="1000" value="0">
               </div>
             </div>
 
@@ -2300,9 +2286,9 @@ td:first-child {
               <div class="dr-result-top">
                 <div>
                   <div class="klabel">預估可挑戰最高怪物等級</div>
-                  <div id="drOutGain" style="font-size:12px;color:var(--amber);font-weight:700;margin-top:2px">公式規劃中</div>
+                  <div id="drOutGain" style="font-size:12px;color:var(--green);font-weight:700;margin-top:2px">+0 等</div>
                 </div>
-                <div id="drOutMaxLv" class="dr-result-lv" style="font-size:18px">待填入公式</div>
+                <div id="drOutMaxLv" class="dr-result-lv">Lv. 250</div>
               </div>
               <div id="drOutBreakdown" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5"></div>
             </div>
@@ -2310,14 +2296,14 @@ td:first-child {
             <div class="dr-result-box">
               <div class="klabel">可擊殺最高怪物</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-                <b id="drBestMobName" style="font-size:15px">公式規劃中</b>
+                <b id="drBestMobName" style="font-size:15px">-</b>
                 <span id="drBestMobLv" class="tag-pill">Lv. -</span>
               </div>
               <div class="klabel" style="margin-top:10px">近階級推薦區間</div>
               <div id="drRangeTags" class="dr-tag-row"></div>
               <div class="klabel" style="margin-top:10px">下一階段目標</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-                <span id="drNextMobName" style="font-size:13px;font-weight:700">公式規劃中</span>
+                <span id="drNextMobName" style="font-size:13px;font-weight:700">-</span>
                 <span id="drNextMobLv" class="tag-pill alt">Lv. -</span>
               </div>
               <div id="drNextMobDiff" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
@@ -10981,13 +10967,38 @@ window.SKILL_ICONS_DATA = {};
   const CAP_SMOOTH_ALPHA = 0.9; // 經驗條固定 0.9 平滑
   const COIN_OCR_INTERVAL_MS = 15000; // 紅寶石與金幣固定 15 秒一次
 
+  // 預設相對比例座標（0.0 ~ 1.0），免手動框選直接裁切
+  const DEFAULT_RATIO_ROIS = {
+    // 直接沿用韓版原始碼的 Lv 與 EXP 固定比例座標
+    lv: [
+      { x: 0.058, y: 0.866, w: 0.145, h: 0.105 },
+      { x: 0.050, y: 0.845, w: 0.165, h: 0.125 },
+      { x: 0.067, y: 0.875, w: 0.125, h: 0.095 }
+    ],
+    exp: [
+      { x: 0.411, y: 0.958, w: 0.116, h: 0.041 },
+      { x: 0.408, y: 0.954, w: 0.122, h: 0.045 },
+      { x: 0.414, y: 0.961, w: 0.112, h: 0.036 }
+    ],
+    // 新增：紅寶石與楓幣比例座標（同套放大 + 濾鏡 + 白名單數字辨識）
+    rp: [
+      { x: 0.342, y: 0.030, w: 0.090, h: 0.042 },
+      { x: 0.335, y: 0.022, w: 0.105, h: 0.058 }
+    ],
+    meso: [
+      { x: 0.482, y: 0.030, w: 0.150, h: 0.042 },
+      { x: 0.475, y: 0.022, w: 0.168, h: 0.058 }
+    ]
+  };
+
   const levelRows = (window.RANSWORLD_DATA && window.RANSWORLD_DATA.levelTable && Array.isArray(window.RANSWORLD_DATA.levelTable.levels))
     ? [...window.RANSWORLD_DATA.levelTable.levels].sort((a, b) => a.level - b.level)
     : [];
 
   const levelMap = new Map(levelRows.map((r) => [Number(r.level), r]));
-  let activePasteSlot = "A";
   let activeExpSubtab = "shot";
+  let ocrWorkerPromise = null;
+  let ocrQueue = Promise.resolve();
 
   let latestMetrics = {
     level: null,
@@ -10996,33 +11007,21 @@ window.SKILL_ICONS_DATA = {};
     expPerDay: null
   };
 
-  const savedRois = {
-    lv: null,
-    exp: null,
-    rp: null,
-    meso: null
+  const snapState = {
+    A: { dataUrl: "" },
+    B: { dataUrl: "" }
   };
 
-  const slotRoiState = {
-    A: { mode: null, dragging: false, startPt: null, curPt: null, imgSrc: "" },
-    B: { mode: null, dragging: false, startPt: null, curPt: null, imgSrc: "" }
-  };
-
-  // 視窗擷取狀態（exp 綠條、rp 紅寶石、meso 金幣）
   const capState = {
     stream: null,
     raf: 0,
     timer: null,
     coinTimer: null,
-    selectMode: null, // "exp" | "rp" | "meso" | null
     rois: {
       exp: null,
       rp: null,
       meso: null
     },
-    selecting: false,
-    dragStart: null,
-    currentMouse: null,
     startTime: 0,
     basePercent: null,
     lastPercent: null,
@@ -11118,6 +11117,10 @@ window.SKILL_ICONS_DATA = {};
     return num * mult;
   }
 
+  function digitsOnly(s) {
+    return String(s || "").replace(/[OoQ]/g, "0").replace(/[Il|]/g, "1").replace(/\D/g, "");
+  }
+
   function formatBig(val) {
     if (!Number.isFinite(val)) return "-";
     const abs = Math.abs(val);
@@ -11191,85 +11194,72 @@ window.SKILL_ICONS_DATA = {};
     } catch (_) {}
   }
 
-  function fieldLabel(field) {
-    if (field === "lv") return "等級";
-    if (field === "exp") return "經驗條";
-    if (field === "rp") return "紅寶石";
-    if (field === "meso") return "金幣";
-    return field;
-  }
-
-  function fieldColor(field) {
-    if (field === "lv") return "#60a5fa";
-    if (field === "exp") return "#48d6a1";
-    if (field === "rp") return "#ff7081";
-    if (field === "meso") return "#ffd36a";
-    return "#e2e8f0";
-  }
-
-  function renderRoiOverlay(slot) {
-    const img = document.getElementById(`shotPreview${slot}`);
-    const overlay = document.getElementById(`roiOverlay${slot}`);
-    if (!img || !overlay) return;
-
-    const w = img.clientWidth || 1;
-    const h = img.clientHeight || 1;
-    overlay.width = w;
-    overlay.height = h;
-    const ctx = overlay.getContext("2d");
-    ctx.clearRect(0, 0, w, h);
-
-    ["lv", "exp", "rp", "meso"].forEach((f) => {
-      const r = savedRois[f];
-      if (!r) return;
-      const x = r.x * w;
-      const y = r.y * h;
-      const rw = r.w * w;
-      const rh = r.h * h;
-      ctx.strokeStyle = fieldColor(f);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, rw, rh);
-      ctx.fillStyle = fieldColor(f);
-      ctx.font = "bold 11px sans-serif";
-      ctx.fillText(fieldLabel(f), x + 3, Math.max(12, y - 3));
-    });
-
-    const st = slotRoiState[slot];
-    if (st && st.dragging && st.startPt && st.curPt) {
-      const x = Math.min(st.startPt.x, st.curPt.x);
-      const y = Math.min(st.startPt.y, st.curPt.y);
-      const rw = Math.abs(st.curPt.x - st.startPt.x);
-      const rh = Math.abs(st.curPt.y - st.startPt.y);
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 3]);
-      ctx.strokeRect(x, y, rw, rh);
-      ctx.setLineDash([]);
+  async function getOcrWorker() {
+    if (!window.Tesseract) {
+      throw new Error("找不到 Tesseract OCR 元件，請確認網路連線。");
     }
+    if (!ocrWorkerPromise) {
+      ocrWorkerPromise = window.Tesseract.createWorker("eng", 1, {});
+    }
+    return ocrWorkerPromise;
   }
 
-  function getNaturalCropCanvas(imgEl, normRect, scaleFactor) {
-    const nw = imgEl.naturalWidth || 1;
-    const nh = imgEl.naturalHeight || 1;
-    const sx = Math.max(0, Math.floor(normRect.x * nw));
-    const sy = Math.max(0, Math.floor(normRect.y * nh));
-    const sw = Math.max(1, Math.min(nw - sx, Math.floor(normRect.w * nw)));
-    const sh = Math.max(1, Math.min(nh - sy, Math.floor(normRect.h * nh)));
+  function makeScaledFilteredCanvas(sourceEl, region, scale, mode) {
+    const sw0 = sourceEl.naturalWidth || sourceEl.videoWidth || sourceEl.width || 1;
+    const sh0 = sourceEl.naturalHeight || sourceEl.videoHeight || sourceEl.height || 1;
+    const sx = Math.max(0, Math.floor(sw0 * region.x));
+    const sy = Math.max(0, Math.floor(sh0 * region.y));
+    const sw = Math.max(1, Math.min(sw0 - sx, Math.floor(sw0 * region.w)));
+    const sh = Math.max(1, Math.min(sh0 - sy, Math.floor(sh0 * region.h)));
 
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(sw * scaleFactor));
-    c.height = Math.max(1, Math.round(sh * scaleFactor));
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    return c;
+    const src = document.createElement("canvas");
+    src.width = sw;
+    src.height = sh;
+    const sctx = src.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    if (mode && mode !== "original") {
+      const image = sctx.getImageData(0, 0, sw, sh);
+      const d = image.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        let on = false;
+        if (mode === "white") {
+          on = r > 150 && g > 150 && b > 130;
+        } else if (mode === "hud") {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          on = gray >= 165 && (g > 110 || b > 110);
+        } else if (mode === "bright") {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          on = gray >= 155;
+        }
+        const v = on ? 255 : 0;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      sctx.putImageData(image, 0, 0);
+    }
+
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(sw * scale));
+    out.height = Math.max(1, Math.round(sh * scale));
+    const octx = out.getContext("2d", { willReadFrequently: true });
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(src, 0, 0, out.width, out.height);
+    return out;
   }
 
-  function measureGreenBarPercent(canvas) {
-    const w = canvas.width;
-    const h = canvas.height;
+  function measureGreenBarPercentFromSource(sourceEl, region) {
+    const c = makeScaledFilteredCanvas(sourceEl, region, 2, "original");
+    const w = c.width;
+    const h = c.height;
     if (w < 6 || h < 2) return null;
-    const data = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+    const data = c.getContext("2d").getImageData(0, 0, w, h).data;
 
     const y1 = Math.floor(h * 0.25);
     const y2 = Math.max(y1 + 1, Math.ceil(h * 0.75));
@@ -11289,7 +11279,7 @@ window.SKILL_ICONS_DATA = {};
       }
     }
 
-    const mask = colHits.map((c) => c / rows >= 0.25);
+    const mask = colHits.map((cnt) => cnt / rows >= 0.25);
     const maxGap = Math.max(3, Math.floor(w * 0.015));
     let i = 0;
     while (i < mask.length) {
@@ -11321,324 +11311,272 @@ window.SKILL_ICONS_DATA = {};
       }
     }
 
-    const pct = ((lastFilled + 1) / w) * 100;
-    return Math.max(0, Math.min(100, Number(pct.toFixed(2))));
+    return Math.max(0, Math.min(100, Number((((lastFilled + 1) / w) * 100).toFixed(2))));
   }
 
-  function makeHighContrastOcrDataUrl(srcCanvas, invertDark) {
-    const c = document.createElement("canvas");
-    c.width = srcCanvas.width;
-    c.height = srcCanvas.height;
-    const ctx = c.getContext("2d");
-    ctx.drawImage(srcCanvas, 0, 0);
-    const imgData = ctx.getImageData(0, 0, c.width, c.height);
-    const px = imgData.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      let val;
-      if (invertDark) {
-        val = lum >= 155 ? 0 : 255;
-      } else {
-        val = lum < 120 ? 0 : 255;
+  async function recognizeWithWhitelist(worker, canvas, whitelist, psm) {
+    await worker.setParameters({
+      tessedit_pageseg_mode: String(psm || "7"),
+      tessedit_char_whitelist: whitelist,
+      preserve_interword_spaces: "0"
+    });
+    const ret = await worker.recognize(canvas);
+    return String(ret && ret.data ? ret.data.text : "");
+  }
+
+  function extractLevelFromText(text) {
+    const ds = digitsOnly(text);
+    const out = [];
+    for (const len of [3, 2, 1]) {
+      for (let i = 0; i + len <= ds.length; i += 1) {
+        const n = Number(ds.slice(i, i + len));
+        if (n >= 1 && n <= 350) out.push(n);
       }
-      px[i] = val;
-      px[i + 1] = val;
-      px[i + 2] = val;
     }
-    ctx.putImageData(imgData, 0, 0);
-    return c.toDataURL("image/png");
+    return out;
   }
 
-  async function ocrCanvasNumber(srcCanvas, mode) {
-    if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
-      return null;
+  function extractExpFromText(text, totalExp) {
+    const ds = digitsOnly(text);
+    if (!ds) return null;
+    if (!totalExp || totalExp <= 0) {
+      const n = Number(ds);
+      return Number.isFinite(n) && n >= 0 ? n : null;
     }
-    const u1 = makeHighContrastOcrDataUrl(srcCanvas, true);
-    const u2 = makeHighContrastOcrDataUrl(srcCanvas, false);
+    const expectedLen = String(Math.trunc(totalExp)).length;
+    const candidates = [];
 
-    for (const url of [u1, u2]) {
-      try {
-        const res = await window.Tesseract.recognize(url, "eng");
-        const txt = String(res && res.data ? res.data.text : "");
-
-        if (mode === "lv") {
-          const lvTag = txt.match(/lv\.?\s*(\d{3})/i);
-          if (lvTag) {
-            const n = Number(lvTag[1]);
-            if (n >= 200 && n <= 350) return n;
-          }
-          const m = txt.match(/(2\d\d|3[0-4]\d|350)/);
-          if (m) return Number(m[1]);
-        } else if (mode === "pct") {
-          const pm = txt.match(/(\d{1,2}\.\d{1,2})\s*%?/);
-          if (pm) {
-            const p = Number(pm[1]);
-            if (p >= 0 && p <= 100) return p;
-          }
-        } else {
-          const matches = txt.match(/\d[\d,]{1,18}/g);
-          if (matches && matches.length > 0) {
-            const nums = matches
-              .map((s) => Number(s.replace(/\D/g, "")))
-              .filter((n) => Number.isFinite(n) && n > 0);
-            if (nums.length > 0) {
-              nums.sort((a, b) => b - a);
-              return nums[0];
-            }
-          }
+    for (const len of [expectedLen, expectedLen - 1, expectedLen + 1]) {
+      if (len <= 0) continue;
+      for (let i = 0; i + len <= ds.length; i += 1) {
+        const n = Number(ds.slice(i, i + len));
+        if (Number.isFinite(n) && n >= 0 && n <= totalExp) {
+          candidates.push({ value: n, score: Math.abs(len - expectedLen) * 2 + i * 0.02 });
         }
-      } catch (_) {}
+      }
     }
-    return null;
+    const fullNum = Number(ds);
+    if (Number.isFinite(fullNum) && fullNum >= 0 && fullNum <= totalExp) {
+      candidates.push({ value: fullNum, score: 0 });
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => a.score - b.score);
+    return candidates[0].value;
   }
 
-  // 專用於即時視窗擷取的純數字 OCR（放大 4 倍 + 亮字提取 + 單次辨識減輕負載）
-  async function ocrDigitsFromCaptureRoi(rect) {
-    const video = document.getElementById("capVideo");
-    const canvas = document.getElementById("capCanvas");
-    if (!rect || !video || !canvas || !video.videoWidth) return null;
-    if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") return null;
+  function extractCoinFromText(text) {
+    const ds = digitsOnly(text);
+    if (!ds) return null;
+    const n = Number(ds);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
 
-    const scale = 4;
-    const crop = document.createElement("canvas");
-    crop.width = Math.max(1, Math.round(rect.w * scale));
-    crop.height = Math.max(1, Math.round(rect.h * scale));
-    const cctx = crop.getContext("2d", { willReadFrequently: true });
-    cctx.imageSmoothingEnabled = true;
-    cctx.drawImage(canvas, rect.x, rect.y, rect.w, rect.h, 0, 0, crop.width, crop.height);
+  async function autoDetectAllFromSource(sourceEl, slotOrNull) {
+    const worker = await getOcrWorker();
 
-    // 亮字轉黑字、暗底轉白字，提升遊戲數字辨識率
-    const img = cctx.getImageData(0, 0, crop.width, crop.height);
-    const px = img.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      const v = lum >= 145 ? 0 : 255;
-      px[i] = v;
-      px[i + 1] = v;
-      px[i + 2] = v;
+    // 1. 辨識等級 Lv
+    let detectedLv = null;
+    for (const reg of DEFAULT_RATIO_ROIS.lv) {
+      for (const mode of ["original", "hud", "bright"]) {
+        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
+        const txt = await recognizeWithWhitelist(worker, c, "0123456789", "6");
+        const lvs = extractLevelFromText(txt);
+        if (lvs.length > 0) {
+          detectedLv = lvs[0];
+          break;
+        }
+      }
+      if (detectedLv !== null) break;
     }
-    cctx.putImageData(img, 0, 0);
 
+    if (slotOrNull && detectedLv !== null) {
+      const lvInput = document.getElementById(`level${slotOrNull}`);
+      if (lvInput) lvInput.value = String(detectedLv);
+    }
+
+    const row = detectedLv !== null ? levelMap.get(detectedLv) : null;
+    const totalExp = row && Number(row.nextExp) > 0 ? Number(row.nextExp) : 0;
+
+    // 2. 辨識目前 EXP / 進度 %
+    let detectedExp = null;
+    let detectedPct = null;
+
+    for (const reg of DEFAULT_RATIO_ROIS.exp) {
+      for (const mode of ["white", "original", "hud"]) {
+        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
+        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
+        const val = extractExpFromText(txt, totalExp);
+        if (val !== null) {
+          detectedExp = val;
+          if (totalExp > 0) {
+            detectedPct = Number(((val / totalExp) * 100).toFixed(2));
+          }
+          break;
+        }
+      }
+      if (detectedExp !== null) break;
+    }
+
+    if (slotOrNull) {
+      const pctInput = document.getElementById(`expPct${slotOrNull}`);
+      const expInput = document.getElementById(`exp${slotOrNull}`);
+      if (detectedPct !== null && pctInput) pctInput.value = detectedPct.toFixed(2);
+      if (detectedExp !== null && expInput) expInput.value = String(detectedExp);
+    }
+
+    // 3. 辨識紅寶石（RP）
+    let detectedRp = null;
+    for (const reg of DEFAULT_RATIO_ROIS.rp) {
+      for (const mode of ["bright", "hud", "original"]) {
+        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
+        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
+        const val = extractCoinFromText(txt);
+        if (val !== null && val > 0) {
+          detectedRp = val;
+          break;
+        }
+      }
+      if (detectedRp !== null) break;
+    }
+
+    if (slotOrNull && detectedRp !== null) {
+      const rpInput = document.getElementById(`rp${slotOrNull}`);
+      if (rpInput) rpInput.value = String(detectedRp);
+    }
+
+    // 4. 辨識楓幣（Meso）
+    let detectedMeso = null;
+    for (const reg of DEFAULT_RATIO_ROIS.meso) {
+      for (const mode of ["bright", "hud", "original"]) {
+        const c = makeScaledFilteredCanvas(sourceEl, reg, 6, mode);
+        const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
+        const val = extractCoinFromText(txt);
+        if (val !== null && val > 0) {
+          detectedMeso = val;
+          break;
+        }
+      }
+      if (detectedMeso !== null) break;
+    }
+
+    if (slotOrNull && detectedMeso !== null) {
+      const mesoInput = document.getElementById(`meso${slotOrNull}`);
+      if (mesoInput) mesoInput.value = String(detectedMeso);
+    }
+
+    return {
+      lv: detectedLv,
+      exp: detectedExp,
+      pct: detectedPct,
+      rp: detectedRp,
+      meso: detectedMeso
+    };
+  }
+
+  async function captureWindowOnceToSlot(slot) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      setShotStatus(slot, "目前瀏覽器不支援視窗擷取（請使用桌面版 Chrome / Edge）。", "warn");
+      return;
+    }
+
+    setShotStatus(slot, `請在彈出視窗選擇遊戲／模擬器視窗（擷取 ${slot}）...`, "working");
+    let stream = null;
     try {
-      const res = await window.Tesseract.recognize(crop.toDataURL("image/png"), "eng", {
-        tessedit_char_whitelist: "0123456789,"
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 15, max: 30 } },
+        audio: false
       });
-      const txt = String(res && res.data ? res.data.text : "");
-      const matches = txt.match(/\d[\d,]{0,18}/g);
-      if (!matches || matches.length === 0) return null;
-      const nums = matches
-        .map((s) => Number(s.replace(/\D/g, "")))
-        .filter((n) => Number.isFinite(n) && n >= 0);
-      if (nums.length === 0) return null;
-      nums.sort((a, b) => b - a);
-      return nums[0];
-    } catch (_) {
-      return null;
-    }
-  }
+      const vid = document.createElement("video");
+      vid.srcObject = stream;
+      vid.muted = true;
+      vid.playsInline = true;
+      await vid.play();
 
-  function syncExpFromSlotInputs(slot) {
-    const lvInput = document.getElementById(`level${slot}`);
-    const pctInput = document.getElementById(`expPct${slot}`);
-    const expInput = document.getElementById(`exp${slot}`);
-    if (!lvInput || !pctInput || !expInput) return;
+      // 等待首幀就緒
+      await new Promise((resolve) => {
+        if (vid.videoWidth > 0 && vid.videoHeight > 0) return resolve();
+        const check = () => {
+          if (vid.videoWidth > 0 && vid.videoHeight > 0) resolve();
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
 
-    const lv = Math.floor(Number(lvInput.value));
-    const row = levelMap.get(lv);
-    const pct = Number(pctInput.value);
-    if (row && Number.isFinite(pct) && pct >= 0 && pct <= 100) {
-      expInput.value = String(Math.round(Number(row.nextExp) * (pct / 100)));
-    }
-  }
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = vid.videoWidth;
+      snapCanvas.height = vid.videoHeight;
+      snapCanvas.getContext("2d").drawImage(vid, 0, 0, snapCanvas.width, snapCanvas.height);
 
-  async function readSingleFieldFromRoi(slot, field) {
-    const img = document.getElementById(`shotPreview${slot}`);
-    const rect = savedRois[field];
-    if (!img || !img.src || !rect) return false;
+      const dataUrl = snapCanvas.toDataURL("image/png");
+      snapState[slot].dataUrl = dataUrl;
 
-    const cropCanvas = getNaturalCropCanvas(img, rect, 3.5);
-
-    if (field === "lv") {
-      const lvVal = await ocrCanvasNumber(cropCanvas, "lv");
-      const lvInput = document.getElementById(`level${slot}`);
-      if (lvVal !== null && lvInput) {
-        lvInput.value = String(lvVal);
-        syncExpFromSlotInputs(slot);
-        return true;
-      }
-      return false;
-    }
-
-    if (field === "exp") {
-      const pctInput = document.getElementById(`expPct${slot}`);
-      const expInput = document.getElementById(`exp${slot}`);
-      const greenPct = measureGreenBarPercent(cropCanvas);
-      let finalPct = greenPct;
-
-      if (finalPct === null) {
-        const ocrPct = await ocrCanvasNumber(cropCanvas, "pct");
-        if (ocrPct !== null) finalPct = ocrPct;
+      const wrap = document.getElementById(`shotPreviewWrap${slot}`);
+      const img = document.getElementById(`shotPreview${slot}`);
+      if (wrap && img) {
+        img.src = dataUrl;
+        wrap.classList.remove("hidden");
       }
 
-      if (finalPct !== null && pctInput) {
-        pctInput.value = finalPct.toFixed(2);
-        const lv = Math.floor(Number(document.getElementById(`level${slot}`).value));
-        const row = levelMap.get(lv);
-        if (row && Number(row.nextExp) > 0 && expInput) {
-          expInput.value = String(Math.round(Number(row.nextExp) * (finalPct / 100)));
+      const timeInput = document.getElementById(`time${slot}`);
+      if (timeInput) timeInput.value = formatDateTime(new Date());
+
+      stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+
+      setShotStatus(slot, `已抓拍視窗，正在自動辨識等級、經驗、紅寶石與楓幣...`, "working");
+
+      ocrQueue = ocrQueue.then(async () => {
+        try {
+          const res = await autoDetectAllFromSource(snapCanvas, slot);
+          const parts = [];
+          if (res.lv !== null) parts.push(`Lv.${res.lv}`);
+          if (res.exp !== null) parts.push(`EXP ${res.exp.toLocaleString()}`);
+          if (res.rp !== null) parts.push(`紅寶石 ${res.rp.toLocaleString()}`);
+          if (res.meso !== null) parts.push(`楓幣 ${res.meso.toLocaleString()}`);
+          setShotStatus(
+            slot,
+            parts.length ? `自動辨識完成：${parts.join(" · ")}（可直接微調）` : "未完整抓出數值，可再按一次擷取或手動輸入。",
+            parts.length ? "success" : "warn"
+          );
+        } catch (err) {
+          setShotStatus(slot, err && err.message ? err.message : "自動辨識發生錯誤，可手動輸入。", "error");
         }
-        return true;
-      }
-
-      const rawExp = await ocrCanvasNumber(cropCanvas, "num");
-      if (rawExp !== null && expInput) {
-        expInput.value = String(rawExp);
-        return true;
-      }
-      return false;
+      });
+    } catch (_) {
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      setShotStatus(slot, "已取消視窗選擇。", "warn");
     }
-
-    if (field === "rp") {
-      const rpVal = await ocrCanvasNumber(cropCanvas, "num");
-      const rpInput = document.getElementById(`rp${slot}`);
-      if (rpVal !== null && rpInput) {
-        rpInput.value = String(rpVal);
-        return true;
-      }
-      return false;
-    }
-
-    if (field === "meso") {
-      const mesoVal = await ocrCanvasNumber(cropCanvas, "num");
-      const mesoInput = document.getElementById(`meso${slot}`);
-      if (mesoVal !== null && mesoInput) {
-        mesoInput.value = String(mesoVal);
-        return true;
-      }
-      return false;
-    }
-
-    return false;
   }
 
-  async function readAllSavedRoisForSlot(slot) {
-    const fieldsToRead = ["lv", "exp", "rp", "meso"].filter((f) => Boolean(savedRois[f]));
-    if (fieldsToRead.length === 0) {
-      setShotStatus(slot, "尚未框選任何區域，請先按上方「框選等級 / 經驗條 / 紅寶石 / 楓幣」拖曳範圍。", "warn");
-      return;
-    }
-
-    setShotStatus(slot, `正在判讀 ${fieldsToRead.map(fieldLabel).join("、")} 框選範圍...`, "working");
-    let okCount = 0;
-    for (const f of fieldsToRead) {
-      const ok = await readSingleFieldFromRoi(slot, f);
-      if (ok) okCount += 1;
-    }
-    setShotStatus(slot, `已判讀 ${okCount}/${fieldsToRead.length} 個框選欄位，可隨時微調後計算。`, okCount > 0 ? "success" : "warn");
-  }
-
-  function enterRoiSelectionMode(slot, field) {
+  function clearSnapshotSlot(slot) {
+    snapState[slot].dataUrl = "";
+    const wrap = document.getElementById(`shotPreviewWrap${slot}`);
     const img = document.getElementById(`shotPreview${slot}`);
-    const overlay = document.getElementById(`roiOverlay${slot}`);
-    if (!img || !img.src || !overlay) {
-      setShotStatus(slot, "請先貼上或上傳截圖後再框選。", "warn");
-      return;
-    }
-
-    slotRoiState[slot].mode = field;
-    slotRoiState[slot].dragging = false;
-    slotRoiState[slot].startPt = null;
-    slotRoiState[slot].curPt = null;
-
-    document.querySelectorAll(`.roi-btn[data-slot="${slot}"]`).forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.field === field);
-    });
-    overlay.classList.add("selecting");
-    setShotStatus(slot, `請在截圖 ${slot} 上拖曳框選「${fieldLabel(field)}」（按 ESC 取消）。`, "working");
+    if (img) img.removeAttribute("src");
+    if (wrap) wrap.classList.add("hidden");
+    setShotStatus(slot, `已清除截圖 ${slot} 預覽，可按「擷取視窗」重新抓拍。`, "");
   }
 
-  function exitRoiSelectionMode(slot) {
-    slotRoiState[slot].mode = null;
-    slotRoiState[slot].dragging = false;
-    slotRoiState[slot].startPt = null;
-    slotRoiState[slot].curPt = null;
-
-    document.querySelectorAll(`.roi-btn[data-slot="${slot}"]`).forEach((btn) => {
-      btn.classList.remove("active");
+  function copySlotBToA() {
+    const fields = ["time", "level", "expPct", "exp", "rp", "meso"];
+    fields.forEach((prefix) => {
+      const elB = document.getElementById(`${prefix}B`);
+      const elA = document.getElementById(`${prefix}A`);
+      if (elB && elA) elA.value = elB.value;
     });
-    const overlay = document.getElementById(`roiOverlay${slot}`);
-    if (overlay) overlay.classList.remove("selecting");
-    renderRoiOverlay(slot);
-  }
 
-  function setupRoiCanvasEvents(slot) {
-    const overlay = document.getElementById(`roiOverlay${slot}`);
-    if (!overlay) return;
-
-    function getLocalPt(ev) {
-      const rect = overlay.getBoundingClientRect();
-      return {
-        x: Math.max(0, Math.min(rect.width, ev.clientX - rect.left)),
-        y: Math.max(0, Math.min(rect.height, ev.clientY - rect.top))
-      };
+    const wrapA = document.getElementById("shotPreviewWrapA");
+    const imgA = document.getElementById("shotPreviewA");
+    if (snapState.B.dataUrl && wrapA && imgA) {
+      snapState.A.dataUrl = snapState.B.dataUrl;
+      imgA.src = snapState.B.dataUrl;
+      wrapA.classList.remove("hidden");
+    } else {
+      clearSnapshotSlot("A");
     }
 
-    overlay.addEventListener("mousedown", (ev) => {
-      const st = slotRoiState[slot];
-      if (!st.mode) return;
-      ev.preventDefault();
-      st.dragging = true;
-      st.startPt = getLocalPt(ev);
-      st.curPt = st.startPt;
-      renderRoiOverlay(slot);
-    });
-
-    overlay.addEventListener("mousemove", (ev) => {
-      const st = slotRoiState[slot];
-      if (!st.mode || !st.dragging) return;
-      st.curPt = getLocalPt(ev);
-      renderRoiOverlay(slot);
-    });
-
-    overlay.addEventListener("mouseup", async (ev) => {
-      const st = slotRoiState[slot];
-      if (!st.mode || !st.dragging || !st.startPt) return;
-      st.curPt = getLocalPt(ev);
-      st.dragging = false;
-
-      const w = overlay.width || 1;
-      const h = overlay.height || 1;
-      const x1 = Math.min(st.startPt.x, st.curPt.x);
-      const y1 = Math.min(st.startPt.y, st.curPt.y);
-      const x2 = Math.max(st.startPt.x, st.curPt.x);
-      const y2 = Math.max(st.startPt.y, st.curPt.y);
-
-      const targetField = st.mode;
-      exitRoiSelectionMode(slot);
-
-      if ((x2 - x1) < 8 || (y2 - y1) < 4) {
-        setShotStatus(slot, "框選範圍太小，請重新拖曳。", "warn");
-        return;
-      }
-
-      savedRois[targetField] = {
-        x: x1 / w,
-        y: y1 / h,
-        w: (x2 - x1) / w,
-        h: (y2 - y1) / h
-      };
-
-      renderRoiOverlay("A");
-      renderRoiOverlay("B");
-
-      setShotStatus(slot, `已記錄「${fieldLabel(targetField)}」框選範圍，正在判讀...`, "working");
-      const ok = await readSingleFieldFromRoi(slot, targetField);
-      setShotStatus(
-        slot,
-        ok ? `「${fieldLabel(targetField)}」判讀完成，可隨時微調。` : `「${fieldLabel(targetField)}」暫未抓出數字，可手改或重框。`,
-        ok ? "success" : "warn"
-      );
-    });
+    setShotStatus("A", "已將終點 B 的畫面與數值覆蓋為起點 A。", "success");
+    setShotStatus("B", "目前為上一輪基準值，可按「擷取終點 B 視窗」更新。", "");
   }
 
   function setupExpSync(slot) {
@@ -11666,158 +11604,49 @@ window.SKILL_ICONS_DATA = {};
     pctInput.addEventListener("input", syncFromPct);
     expInput.addEventListener("input", syncFromExp);
     lvInput.addEventListener("input", () => {
-      if (pctInput.value !== "") {
-        syncFromPct();
-      } else if (expInput.value !== "") {
-        syncFromExp();
-      }
+      if (pctInput.value !== "") syncFromPct();
+      else if (expInput.value !== "") syncFromExp();
     });
   }
 
-  function handleIncomingImage(slot, file, isPasteEvent) {
-    if (!file || !file.type || !file.type.startsWith("image/")) return;
-    activePasteSlot = slot;
+  function setupSnapshotButtons() {
+    const capBtnA = document.getElementById("capWinBtnA");
+    const capBtnB = document.getElementById("capWinBtnB");
+    const reOcrBtnA = document.getElementById("reOcrBtnA");
+    const reOcrBtnB = document.getElementById("reOcrBtnB");
+    const clearBtnA = document.getElementById("shotClearA");
+    const clearBtnB = document.getElementById("shotClearB");
+    const copyBToABtn = document.getElementById("copyBToABtn");
 
-    const timeInput = document.getElementById(`time${slot}`);
-    const tsDate = isPasteEvent ? new Date() : (file.lastModified ? new Date(file.lastModified) : new Date());
-    if (timeInput) {
-      timeInput.value = formatDateTime(tsDate);
-    }
+    if (capBtnA) capBtnA.addEventListener("click", () => captureWindowOnceToSlot("A"));
+    if (capBtnB) capBtnB.addEventListener("click", () => captureWindowOnceToSlot("B"));
+    if (clearBtnA) clearBtnA.addEventListener("click", () => clearSnapshotSlot("A"));
+    if (clearBtnB) clearBtnB.addEventListener("click", () => clearSnapshotSlot("B"));
+    if (copyBToABtn) copyBToABtn.addEventListener("click", copySlotBToA);
 
-    const wrap = document.getElementById(`shotPreviewWrap${slot}`);
-    const img = document.getElementById(`shotPreview${slot}`);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = String(reader.result || "");
-      slotRoiState[slot].imgSrc = url;
-      if (wrap && img) {
-        img.onload = () => {
-          renderRoiOverlay(slot);
-          const hasAny = ["lv", "exp", "rp", "meso"].some((f) => Boolean(savedRois[f]));
-          if (hasAny) {
-            readAllSavedRoisForSlot(slot);
-          } else {
-            setShotStatus(slot, `已載入截圖 ${slot}，請按上方「框選等級 / 經驗條 / 紅寶石 / 楓幣」拖曳範圍。`, "success");
-          }
-        };
-        img.src = url;
-        wrap.classList.remove("hidden");
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function clearImageSlot(slot) {
-    exitRoiSelectionMode(slot);
-    slotRoiState[slot].imgSrc = "";
-    const wrap = document.getElementById(`shotPreviewWrap${slot}`);
-    const img = document.getElementById(`shotPreview${slot}`);
-    const fileInput = document.getElementById(`shotFile${slot}`);
-    if (img) img.removeAttribute("src");
-    if (wrap) wrap.classList.add("hidden");
-    if (fileInput) fileInput.value = "";
-    setShotStatus(slot, `已清除截圖 ${slot}，可直接按 Ctrl+V 貼上新截圖。`, "");
-  }
-
-  function copySlotBToA() {
-    const fields = ["time", "level", "expPct", "exp", "rp", "meso"];
-    fields.forEach((prefix) => {
-      const elB = document.getElementById(`${prefix}B`);
-      const elA = document.getElementById(`${prefix}A`);
-      if (elB && elA) {
-        elA.value = elB.value;
-      }
-    });
-
-    const wrapA = document.getElementById("shotPreviewWrapA");
-    const imgA = document.getElementById("shotPreviewA");
-    const srcB = slotRoiState.B.imgSrc;
-
-    exitRoiSelectionMode("A");
-    if (srcB && wrapA && imgA) {
-      slotRoiState.A.imgSrc = srcB;
-      imgA.onload = () => renderRoiOverlay("A");
-      imgA.src = srcB;
-      wrapA.classList.remove("hidden");
-    } else {
-      clearImageSlot("A");
-    }
-
-    activePasteSlot = "B";
-    setShotStatus("A", "已將終點 B 的截圖與數值覆蓋為起點 A，可直接貼入下一張終點 B。", "success");
-    setShotStatus("B", "目前為上一輪基準值，可按 Ctrl+V 貼上新截圖覆蓋。", "");
-  }
-
-  function setupShotSlot(slot) {
-    const zone = document.getElementById(`shotZone${slot}`);
-    const previewWrap = document.getElementById(`shotPreviewWrap${slot}`);
-    const uploadBtn = document.getElementById(`shotUploadBtn${slot}`);
-    const fileInput = document.getElementById(`shotFile${slot}`);
-    const clearBtn = document.getElementById(`shotClear${slot}`);
-    const readAllBtn = document.getElementById(`roiReadAll${slot}`);
-
-    if (zone) {
-      zone.addEventListener("click", () => {
-        activePasteSlot = slot;
-        zone.focus();
-      });
-      zone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        activePasteSlot = slot;
-        zone.classList.add("dragover");
-      });
-      zone.addEventListener("dragleave", () => {
-        zone.classList.remove("dragover");
-      });
-      zone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        zone.classList.remove("dragover");
-        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) handleIncomingImage(slot, f, false);
+    if (reOcrBtnA) {
+      reOcrBtnA.addEventListener("click", () => {
+        const img = document.getElementById("shotPreviewA");
+        if (!img || !img.src) {
+          setShotStatus("A", "尚未抓拍視窗畫面，請先按「擷取起點 A 視窗」。", "warn");
+          return;
+        }
+        setShotStatus("A", "正在重新自動辨識起點 A 數值...", "working");
+        ocrQueue = ocrQueue.then(() => autoDetectAllFromSource(img, "A")).catch(() => {});
       });
     }
 
-    if (previewWrap) {
-      previewWrap.addEventListener("click", () => {
-        activePasteSlot = slot;
+    if (reOcrBtnB) {
+      reOcrBtnB.addEventListener("click", () => {
+        const img = document.getElementById("shotPreviewB");
+        if (!img || !img.src) {
+          setShotStatus("B", "尚未抓拍視窗畫面，請先按「擷取終點 B 視窗」。", "warn");
+          return;
+        }
+        setShotStatus("B", "正在重新自動辨識終點 B 數值...", "working");
+        ocrQueue = ocrQueue.then(() => autoDetectAllFromSource(img, "B")).catch(() => {});
       });
     }
-
-    if (uploadBtn && fileInput) {
-      uploadBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        activePasteSlot = slot;
-        fileInput.click();
-      });
-      fileInput.addEventListener("change", () => {
-        const f = fileInput.files && fileInput.files[0];
-        if (f) handleIncomingImage(slot, f, false);
-        fileInput.value = "";
-      });
-    }
-
-    if (clearBtn) {
-      clearBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        clearImageSlot(slot);
-      });
-    }
-
-    document.querySelectorAll(`.roi-btn[data-slot="${slot}"]`).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activePasteSlot = slot;
-        enterRoiSelectionMode(slot, btn.dataset.field);
-      });
-    });
-
-    if (readAllBtn) {
-      readAllBtn.addEventListener("click", () => {
-        activePasteSlot = slot;
-        readAllSavedRoisForSlot(slot);
-      });
-    }
-
-    setupRoiCanvasEvents(slot);
   }
 
   function resolveSlotExp(slot) {
@@ -12047,7 +11876,7 @@ window.SKILL_ICONS_DATA = {};
     renderRebirthRecommendations(rbStartDate, nowDate, currentLv, currentExp, expPerMin, rpBonusPct, searchMaxLv);
   }
 
-  // === 視窗擷取功能（經驗條 0.2s / 平滑 0.9；紅寶石與金幣 15s 一次 + 防跳動） ===
+  // === 即時視窗擷取（自動套用比例裁切，免手動框選） ===
   function syncCapLevelInfo() {
     const lvInput = document.getElementById("capLevel");
     const disp = document.getElementById("capNextExpDisp");
@@ -12140,17 +11969,26 @@ window.SKILL_ICONS_DATA = {};
   function sanitizeCoinReading(prevVal, nextVal) {
     if (!Number.isFinite(nextVal) || nextVal < 0) return null;
     if (prevVal === null || !Number.isFinite(prevVal)) return nextVal;
-    // 防跳動：單次暴增超過 50 倍或明顯大幅下跌（非消費/花費極端跳動）時視為 OCR 誤判
     if (prevVal > 0 && nextVal > prevVal * 50) return null;
     if (prevVal > 100 && nextVal < prevVal * 0.2) return null;
     return nextVal;
   }
 
+  async function ocrCoinRatioRegion(video, ratioList, mode) {
+    const worker = await getOcrWorker();
+    for (const reg of ratioList) {
+      const c = makeScaledFilteredCanvas(video, reg, 6, mode);
+      const txt = await recognizeWithWhitelist(worker, c, "0123456789,", "7");
+      const val = extractCoinFromText(txt);
+      if (val !== null && val > 0) return val;
+    }
+    return null;
+  }
+
   async function pollCoinsOnce(isInitial) {
     if (capState.coinBusy || !capState.stream) return;
-    const hasRp = Boolean(capState.rois.rp);
-    const hasMeso = Boolean(capState.rois.meso);
-    if (!hasRp && !hasMeso) return;
+    const video = document.getElementById("capVideo");
+    if (!video || !video.videoWidth) return;
 
     capState.coinBusy = true;
     try {
@@ -12159,27 +11997,23 @@ window.SKILL_ICONS_DATA = {};
       const startMesoEl = document.getElementById("capStartMeso");
       const curMesoEl = document.getElementById("capCurMeso");
 
-      if (hasRp) {
-        const rawRp = await ocrDigitsFromCaptureRoi(capState.rois.rp);
-        const safeRp = sanitizeCoinReading(capState.lastValidRp, rawRp);
-        if (safeRp !== null) {
-          capState.lastValidRp = safeRp;
-          curRpEl.value = String(Math.round(safeRp));
-          if (isInitial || !startRpEl.value.trim()) {
-            startRpEl.value = String(Math.round(safeRp));
-          }
+      const rawRp = await ocrCoinRatioRegion(video, DEFAULT_RATIO_ROIS.rp, "bright");
+      const safeRp = sanitizeCoinReading(capState.lastValidRp, rawRp);
+      if (safeRp !== null) {
+        capState.lastValidRp = safeRp;
+        curRpEl.value = String(Math.round(safeRp));
+        if (isInitial || !startRpEl.value.trim()) {
+          startRpEl.value = String(Math.round(safeRp));
         }
       }
 
-      if (hasMeso) {
-        const rawMeso = await ocrDigitsFromCaptureRoi(capState.rois.meso);
-        const safeMeso = sanitizeCoinReading(capState.lastValidMeso, rawMeso);
-        if (safeMeso !== null) {
-          capState.lastValidMeso = safeMeso;
-          curMesoEl.value = String(Math.round(safeMeso));
-          if (isInitial || !startMesoEl.value.trim()) {
-            startMesoEl.value = String(Math.round(safeMeso));
-          }
+      const rawMeso = await ocrCoinRatioRegion(video, DEFAULT_RATIO_ROIS.meso, "bright");
+      const safeMeso = sanitizeCoinReading(capState.lastValidMeso, rawMeso);
+      if (safeMeso !== null) {
+        capState.lastValidMeso = safeMeso;
+        curMesoEl.value = String(Math.round(safeMeso));
+        if (isInitial || !startMesoEl.value.trim()) {
+          startMesoEl.value = String(Math.round(safeMeso));
         }
       }
     } finally {
@@ -12192,7 +12026,7 @@ window.SKILL_ICONS_DATA = {};
       clearInterval(capState.coinTimer);
       capState.coinTimer = null;
     }
-    if (!capState.stream || (!capState.rois.rp && !capState.rois.meso)) return;
+    if (!capState.stream) return;
     pollCoinsOnce(true);
     capState.coinTimer = setInterval(() => {
       pollCoinsOnce(false);
@@ -12292,6 +12126,32 @@ window.SKILL_ICONS_DATA = {};
     }
   }
 
+  function buildAutoRoisFromVideoSize(vw, vh) {
+    const expReg = DEFAULT_RATIO_ROIS.exp[2];
+    const rpReg = DEFAULT_RATIO_ROIS.rp[0];
+    const mesoReg = DEFAULT_RATIO_ROIS.meso[0];
+    return {
+      exp: {
+        x: Math.round(expReg.x * vw),
+        y: Math.round(expReg.y * vh),
+        w: Math.max(10, Math.round(expReg.w * vw)),
+        h: Math.max(4, Math.round(expReg.h * vh))
+      },
+      rp: {
+        x: Math.round(rpReg.x * vw),
+        y: Math.round(rpReg.y * vh),
+        w: Math.max(10, Math.round(rpReg.w * vw)),
+        h: Math.max(6, Math.round(rpReg.h * vh))
+      },
+      meso: {
+        x: Math.round(mesoReg.x * vw),
+        y: Math.round(mesoReg.y * vh),
+        w: Math.max(10, Math.round(mesoReg.w * vw)),
+        h: Math.max(6, Math.round(mesoReg.h * vh))
+      }
+    };
+  }
+
   function startCaptureDetect() {
     const lvlExp = syncCapLevelInfo();
     if (!lvlExp || lvlExp <= 0) {
@@ -12321,29 +12181,17 @@ window.SKILL_ICONS_DATA = {};
     capState.rois.exp = null;
     capState.rois.rp = null;
     capState.rois.meso = null;
-    capState.selectMode = null;
-    capState.selecting = false;
-    capState.dragStart = null;
-    capState.currentMouse = null;
     capState.lastValidRp = null;
     capState.lastValidMeso = null;
 
     document.getElementById("capStartBtn").disabled = false;
-    document.getElementById("capSelectRoiBtn").disabled = true;
-    document.getElementById("capSelectRpBtn").disabled = true;
-    document.getElementById("capSelectMesoBtn").disabled = true;
     document.getElementById("capStopBtn").disabled = true;
     document.getElementById("capRecalcBtn").disabled = true;
-    document.querySelectorAll(".cap-roi-btns .btn").forEach((b) => b.classList.remove("active"));
-    document.getElementById("capCanvas").classList.remove("selecting");
     setCapStatus("已停止視窗擷取。", "");
   }
 
   function setupWindowCapture() {
     const startBtn = document.getElementById("capStartBtn");
-    const selExpBtn = document.getElementById("capSelectRoiBtn");
-    const selRpBtn = document.getElementById("capSelectRpBtn");
-    const selMesoBtn = document.getElementById("capSelectMesoBtn");
     const stopBtn = document.getElementById("capStopBtn");
     const recalcBtn = document.getElementById("capRecalcBtn");
     const lvInput = document.getElementById("capLevel");
@@ -12351,24 +12199,6 @@ window.SKILL_ICONS_DATA = {};
     const canvas = document.getElementById("capCanvas");
 
     if (!startBtn || !canvas || !video) return;
-
-    function makeRect(a, b) {
-      const x = Math.min(a.x, b.x);
-      const y = Math.min(a.y, b.y);
-      const w = Math.abs(a.x - b.x);
-      const h = Math.abs(a.y - b.y);
-      return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
-    }
-
-    function canvasPoint(ev) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / (rect.width || 1);
-      const scaleY = canvas.height / (rect.height || 1);
-      return {
-        x: Math.round((ev.clientX - rect.left) * scaleX),
-        y: Math.round((ev.clientY - rect.top) * scaleY)
-      };
-    }
 
     function drawBoxWithLabel(ctx, rect, color, text, lw) {
       if (!rect) return;
@@ -12388,30 +12218,21 @@ window.SKILL_ICONS_DATA = {};
       }
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
+      if (!capState.rois.exp) {
+        capState.rois = buildAutoRoisFromVideoSize(canvas.width, canvas.height);
+        resetCaptureCalc();
+        startCaptureDetect();
+        ensureCoinLoop();
+      }
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const lw = Math.max(3, Math.round(canvas.width / 500));
       drawBoxWithLabel(ctx, capState.rois.exp, "#48d6a1", "經驗條", lw);
       drawBoxWithLabel(ctx, capState.rois.rp, "#ff7081", "紅寶石", lw);
-      drawBoxWithLabel(ctx, capState.rois.meso, "#ffd36a", "金幣", lw);
+      drawBoxWithLabel(ctx, capState.rois.meso, "#ffd36a", "楓幣", lw);
 
-      if (capState.selecting && capState.dragStart && capState.currentMouse) {
-        const r = makeRect(capState.dragStart, capState.currentMouse);
-        drawBoxWithLabel(ctx, r, "#ffffff", "框選中", lw);
-      }
       capState.raf = requestAnimationFrame(drawLoop);
-    }
-
-    function enterCapMode(mode, btnEl) {
-      capState.selectMode = mode;
-      capState.selecting = true;
-      capState.dragStart = null;
-      capState.currentMouse = null;
-      document.querySelectorAll(".cap-roi-btns .btn").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      canvas.classList.add("selecting");
-      setCapStatus(`請在畫面上拖曳框選「${fieldLabel(mode)}」（按 ESC 取消）。`, "working");
     }
 
     if (lvInput) {
@@ -12431,7 +12252,11 @@ window.SKILL_ICONS_DATA = {};
     });
 
     startBtn.addEventListener("click", async () => {
-      syncCapLevelInfo();
+      const lvlExp = syncCapLevelInfo();
+      if (!lvlExp || lvlExp <= 0) {
+        setCapStatus("請先輸入有效等級（Lv. 200 ~ 350）再開始擷取。", "warn");
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
         setCapStatus("目前瀏覽器不支援視窗擷取（請使用桌面版 Chrome / Edge）。", "warn");
         return;
@@ -12443,29 +12268,19 @@ window.SKILL_ICONS_DATA = {};
         });
         video.srcObject = capState.stream;
         await video.play();
-        selExpBtn.disabled = false;
-        selRpBtn.disabled = false;
-        selMesoBtn.disabled = false;
         stopBtn.disabled = false;
         recalcBtn.disabled = false;
         startBtn.disabled = true;
         drawLoop();
-        setCapStatus("已開始擷取，請按「框選經驗條 / 紅寶石 / 金幣」拖曳範圍。", "success");
+        setCapStatus("已開始視窗擷取，自動套用比例裁切偵測經驗條、紅寶石與楓幣。", "success");
         capState.stream.getVideoTracks()[0].addEventListener("ended", stopWindowCapture);
       } catch (_) {
         setCapStatus("擷取已取消或未取得視窗權限。", "warn");
       }
     });
 
-    selExpBtn.addEventListener("click", () => enterCapMode("exp", selExpBtn));
-    selRpBtn.addEventListener("click", () => enterCapMode("rp", selRpBtn));
-    selMesoBtn.addEventListener("click", () => enterCapMode("meso", selMesoBtn));
-
     recalcBtn.addEventListener("click", () => {
-      if (!capState.rois.exp) {
-        setCapStatus("請先框選經驗條。", "warn");
-        return;
-      }
+      if (!capState.rois.exp) return;
       capState.basePercent = capState.lastPercent;
       capState.startTime = performance.now();
       capState.lastSyncUiTime = 0;
@@ -12477,60 +12292,10 @@ window.SKILL_ICONS_DATA = {};
       }
       document.getElementById("capElapsed").textContent = "00:00:00";
       document.getElementById("capExpMin").textContent = "0";
-      setCapStatus("已重置起點（含紅寶石/金幣基準），重新計算中。", "success");
+      setCapStatus("已重置起點（含紅寶石/楓幣基準），重新計算中。", "success");
     });
 
     stopBtn.addEventListener("click", stopWindowCapture);
-
-    canvas.addEventListener("mousedown", (ev) => {
-      if (!capState.selecting) return;
-      capState.dragStart = canvasPoint(ev);
-      capState.currentMouse = capState.dragStart;
-    });
-
-    canvas.addEventListener("mousemove", (ev) => {
-      if (capState.selecting && capState.dragStart) {
-        capState.currentMouse = canvasPoint(ev);
-      }
-    });
-
-    canvas.addEventListener("mouseup", async (ev) => {
-      if (!capState.selecting || !capState.dragStart) return;
-      const r = makeRect(capState.dragStart, canvasPoint(ev));
-      const mode = capState.selectMode;
-      capState.selecting = false;
-      capState.selectMode = null;
-      capState.dragStart = null;
-      capState.currentMouse = null;
-      document.querySelectorAll(".cap-roi-btns .btn").forEach((b) => b.classList.remove("active"));
-      canvas.classList.remove("selecting");
-
-      if (r.w < 12 || r.h < 3) {
-        setCapStatus("框選範圍太小，請重新框選。", "warn");
-        return;
-      }
-
-      if (mode === "exp") {
-        capState.rois.exp = r;
-        resetCaptureCalc();
-        startCaptureDetect();
-        setCapStatus(`已框選「經驗條」（${r.w}×${r.h}），每 0.2s 偵測中。`, "success");
-      } else if (mode === "rp") {
-        capState.rois.rp = r;
-        capState.lastValidRp = null;
-        setCapStatus(`已框選「紅寶石」（${r.w}×${r.h}），正在辨識起點並每 15s 更新。`, "working");
-        await pollCoinsOnce(true);
-        ensureCoinLoop();
-        setCapStatus(`「紅寶石」框選完成，每 15s 自動更新一次。`, "success");
-      } else if (mode === "meso") {
-        capState.rois.meso = r;
-        capState.lastValidMeso = null;
-        setCapStatus(`已框選「金幣」（${r.w}×${r.h}），正在辨識起點並每 15s 更新。`, "working");
-        await pollCoinsOnce(true);
-        ensureCoinLoop();
-        setCapStatus(`「金幣」框選完成，每 15s 自動更新一次。`, "success");
-      }
-    });
   }
 
   // === 效率紀錄表（localStorage 持久化 + 單筆刪除 + 全部清除） ===
@@ -12642,7 +12407,7 @@ window.SKILL_ICONS_DATA = {};
         return;
       }
       if (!capState.rois.exp || capState.lastPercent === null || capState.basePercent === null) {
-        setError("請先開始擷取並框選經驗條，系統會自動計算效率。");
+        setError("請先開始視窗擷取，系統會自動依比例偵測經驗條。");
         return;
       }
       const elapsedSec = Math.max(0.2, (performance.now() - capState.startTime) / 1000);
@@ -12680,53 +12445,10 @@ window.SKILL_ICONS_DATA = {};
     } catch (_) {}
     setExpSubtab(savedSub);
 
-    setupShotSlot("A");
-    setupShotSlot("B");
+    setupSnapshotButtons();
     setupExpSync("A");
     setupExpSync("B");
     setupWindowCapture();
-
-    const copyBToABtn = document.getElementById("copyBToABtn");
-    if (copyBToABtn) {
-      copyBToABtn.addEventListener("click", copySlotBToA);
-    }
-
-    window.addEventListener("resize", () => {
-      renderRoiOverlay("A");
-      renderRoiOverlay("B");
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        exitRoiSelectionMode("A");
-        exitRoiSelectionMode("B");
-        if (capState.selecting) {
-          capState.selecting = false;
-          capState.selectMode = null;
-          capState.dragStart = null;
-          capState.currentMouse = null;
-          document.querySelectorAll(".cap-roi-btns .btn").forEach((b) => b.classList.remove("active"));
-          const capCanvas = document.getElementById("capCanvas");
-          if (capCanvas) capCanvas.classList.remove("selecting");
-          setCapStatus("已取消框選。", "");
-        }
-      }
-    });
-
-    document.addEventListener("paste", (e) => {
-      const panel = document.getElementById("tab-exp-rebirth");
-      if (!panel || !panel.classList.contains("active") || activeExpSubtab !== "shot") return;
-      const targetTag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
-      if (targetTag === "input" || targetTag === "textarea" || targetTag === "select") return;
-
-      const items = e.clipboardData && e.clipboardData.items ? [...e.clipboardData.items] : [];
-      const imgItem = items.find((it) => it.type && it.type.startsWith("image/"));
-      if (imgItem) {
-        e.preventDefault();
-        const f = imgItem.getAsFile();
-        if (f) handleIncomingImage(activePasteSlot, f, true);
-      }
-    });
 
     const runBtn = document.getElementById("runCalcBtn");
     if (runBtn) {
@@ -12788,8 +12510,9 @@ window.SKILL_ICONS_DATA = {};
     renderLogs();
   });
 })();
+
 (function () {
-  const STORAGE_KEY = "ransworld_hub_dr_guide_v2";
+  const STORAGE_KEY = "ransworld_hub_dr_guide_v3";
 
   const WEAPON_OPTIONS_BY_JOB = {
     "戰士": ["劍", "槌/棍", "槍/矛"],
@@ -12798,13 +12521,31 @@ window.SKILL_ICONS_DATA = {};
     "盜賊": ["短劍", "拳套"]
   };
 
+  const PHYS_THRESHOLDS = {
+    "SSS以下": 10000,
+    "SSS": 10000,
+    "L": 10000,
+    "LL": 8800,
+    "LLL": 6900
+  };
+
+  const MAG_THRESHOLDS = {
+    "SSS以下": 1000,
+    "SSS": 1000,
+    "L": 1000,
+    "LL": 920,
+    "LLL": 500
+  };
+
+  const VALID_TIERS = ["SSS以下", "SSS", "L", "LL", "LLL"];
+
   const DEFAULT_STATE = {
     baseLevel: 250,
     ignorePct: 40,
     job: "戰士",
     weapon: "劍",
     skillMaxTier: "SSS以下",
-    attackPower: 0,
+    attackPower: 36900,
     filterMode: "all",
     search: ""
   };
@@ -12973,8 +12714,7 @@ window.SKILL_ICONS_DATA = {};
       : DEFAULT_STATE.job;
     const validWeapons = WEAPON_OPTIONS_BY_JOB[job];
     const weapon = validWeapons.includes(raw.weapon) ? raw.weapon : validWeapons[0];
-    const validTiers = ["SSS以下", "全SSS", "全L", "全LL", "全LLL"];
-    const skillMaxTier = validTiers.includes(raw.skillMaxTier)
+    const skillMaxTier = VALID_TIERS.includes(raw.skillMaxTier)
       ? raw.skillMaxTier
       : DEFAULT_STATE.skillMaxTier;
 
@@ -13024,15 +12764,54 @@ window.SKILL_ICONS_DATA = {};
     return "";
   }
 
+  function getThreshold(st) {
+    const isMage = st.job === "法師";
+    const table = isMage ? MAG_THRESHOLDS : PHYS_THRESHOLDS;
+    return table[st.skillMaxTier] ?? (isMage ? 1000 : 10000);
+  }
+
+  function calcMonsterResult(st, monsterLevel) {
+    const charLv = Number(st.baseLevel) || 0;
+    const mobLv = Number(monsterLevel) || 0;
+    const ignorePct = Math.max(0, Math.min(100, Number(st.ignorePct) || 0));
+    const stat = Math.max(0, Number(st.attackPower) || 0);
+    const threshold = getThreshold(st);
+
+    // 攻擊力/魔力 * (1 - (怪物等級 - 角色等級) * (1 - 等差無視數值 / 100) / 100)
+    const lvDiff = mobLv - charLv;
+    const effectiveIgnoreFrac = (1 - ignorePct / 100) / 100;
+    let mult = 1 - lvDiff * effectiveIgnoreFrac;
+    if (!Number.isFinite(mult) || mult < 0) mult = 0;
+
+    const finalValue = stat * mult;
+    // 最少讓玩家可以打同等級（及以下）怪物
+    const isRecommended = mobLv <= charLv ? true : finalValue > threshold;
+
+    return {
+      finalValue,
+      threshold,
+      mult,
+      isRecommended
+    };
+  }
+
   function syncWeaponAndStatUI(st) {
     const weaponSelect = document.getElementById("drWeapon");
     const atkLabel = document.getElementById("drAttackLabel");
     const atkInput = document.getElementById("drAttackPower");
+    const tierSelect = document.getElementById("drSkillMaxTier");
     const isMage = st.job === "法師";
     const options = WEAPON_OPTIONS_BY_JOB[st.job] || WEAPON_OPTIONS_BY_JOB["戰士"];
 
     if (!options.includes(st.weapon)) {
       st.weapon = options[0];
+    }
+
+    if (tierSelect) {
+      tierSelect.innerHTML = VALID_TIERS
+        .map((t) => `<option value="${t}">${t}</option>`)
+        .join("");
+      tierSelect.value = st.skillMaxTier;
     }
 
     if (weaponSelect) {
@@ -13075,19 +12854,40 @@ window.SKILL_ICONS_DATA = {};
   }
 
   function renderAll(st) {
-    const statName = st.job === "法師" ? "魔力" : "攻擊力";
-    const statVal = Math.max(0, Number(st.attackPower) || 0).toLocaleString();
+    const isMage = st.job === "法師";
+    const statName = isMage ? "魔力" : "攻擊力";
+    const threshold = getThreshold(st);
+    const statVal = Math.max(0, Number(st.attackPower) || 0);
     const lv = Math.max(1, Number(st.baseLevel) || 0);
     const ignore = Math.max(0, Number(st.ignorePct) || 0);
+
+    const evaluated = MONSTER_LIST.map((m) => ({
+      ...m,
+      eval: calcMonsterResult(st, m.level)
+    }));
+
+    const recommendedList = evaluated.filter((m) => m.eval.isRecommended);
+    const bestMob = recommendedList.length ? recommendedList[recommendedList.length - 1] : null;
+    const nextMob = evaluated.find((m) => !m.eval.isRecommended) || null;
 
     const maxLvEl = document.getElementById("drOutMaxLv");
     const gainEl = document.getElementById("drOutGain");
     const detailEl = document.getElementById("drOutBreakdown");
 
-    if (maxLvEl) maxLvEl.textContent = "待填入公式";
-    if (gainEl) gainEl.textContent = "公式規劃中";
+    if (maxLvEl) {
+      maxLvEl.textContent = bestMob ? `Lv. ${bestMob.level}` : `Lv. ${lv}`;
+    }
+    if (gainEl) {
+      if (bestMob) {
+        const diff = bestMob.level - lv;
+        gainEl.textContent = `${diff >= 0 ? "+" : ""}${diff} 等（門檻 > ${threshold.toLocaleString()}）`;
+      } else {
+        gainEl.textContent = `門檻需 > ${threshold.toLocaleString()}`;
+      }
+    }
     if (detailEl) {
-      detailEl.textContent = `目前設定：Lv.${lv} · 等差無視 ${ignore}% · ${st.job}（${st.weapon}）· 最高技能 ${st.skillMaxTier} · ${statName} ${statVal}`;
+      detailEl.textContent =
+        `${isMage ? "魔法" : "物理"}判定（${st.job}·${st.weapon}）｜${statName} ${statVal.toLocaleString()} · 等級 Lv.${lv} · 等差無視 ${ignore}% · 技能 ${st.skillMaxTier}（需 > ${threshold.toLocaleString()}）`;
     }
 
     const bestNameEl = document.getElementById("drBestMobName");
@@ -13097,23 +12897,36 @@ window.SKILL_ICONS_DATA = {};
     const nextLvEl = document.getElementById("drNextMobLv");
     const nextDiffEl = document.getElementById("drNextMobDiff");
 
-    if (bestNameEl) bestNameEl.textContent = "公式規劃中";
-    if (bestLvEl) bestLvEl.textContent = "Lv. -";
+    if (bestNameEl) bestNameEl.textContent = bestMob ? bestMob.name : "同等級起算";
+    if (bestLvEl) bestLvEl.textContent = bestMob ? `Lv. ${bestMob.level}` : `Lv. ${lv}`;
+
     if (rangeWrap) {
-      rangeWrap.innerHTML = '<span style="color:var(--muted);font-size:12px">待公式定案後顯示推薦怪物區間</span>';
+      const picks = recommendedList.slice(-4);
+      rangeWrap.innerHTML = picks.length
+        ? picks.map((m) => `<span class="dr-tag">${m.name} (Lv.${m.level})</span>`).join("")
+        : '<span style="color:var(--muted);font-size:12px">目前無符合推薦門檻的怪物</span>';
     }
-    if (nextNameEl) nextNameEl.textContent = "公式規劃中";
-    if (nextLvEl) nextLvEl.textContent = "Lv. -";
-    if (nextDiffEl) nextDiffEl.textContent = "尚未套用越等計算公式";
+
+    if (nextNameEl) nextNameEl.textContent = nextMob ? nextMob.name : "已達清單最高怪物";
+    if (nextLvEl) nextLvEl.textContent = nextMob ? `Lv. ${nextMob.level}` : "MAX";
+    if (nextDiffEl) {
+      if (nextMob) {
+        const valRounded = Math.round(nextMob.eval.finalValue).toLocaleString();
+        nextDiffEl.textContent = `計算後數值 ${valRounded}（需大於 ${threshold.toLocaleString()}）`;
+      } else {
+        nextDiffEl.textContent = "清單內所有怪物皆超過門檻";
+      }
+    }
 
     const grid = document.getElementById("drMonsterGrid");
     const badge = document.getElementById("drMobCount");
     if (!grid) return;
 
     const q = String(st.search || "").trim().toLowerCase();
-    const filtered = MONSTER_LIST.filter((m) => {
-      if (!q) return true;
-      return m.name.toLowerCase().includes(q) || String(m.level).includes(q);
+    const filtered = evaluated.filter((m) => {
+      const matchText = !q || m.name.toLowerCase().includes(q) || String(m.level).includes(q);
+      if (st.filterMode === "match") return matchText && m.eval.isRecommended;
+      return matchText;
     });
 
     if (badge) badge.textContent = String(filtered.length);
@@ -13124,17 +12937,19 @@ window.SKILL_ICONS_DATA = {};
     }
 
     grid.innerHTML = filtered.map((m) => {
+      const canKill = m.eval.isRecommended;
+      const valText = Math.round(m.eval.finalValue).toLocaleString();
       const imgSrc = resolveMonsterImgSrc(m.asset);
       const thumbHtml = imgSrc
         ? `<img src="${imgSrc}" alt="${m.name}" class="dr-mob-img">`
         : `<div class="dr-mob-badge">Lv.${m.level}</div>`;
 
       return `
-        <div class="dr-mob-card">
+        <div class="dr-mob-card ${canKill ? "can-kill" : "too-high"}">
           ${thumbHtml}
           <div class="dr-mob-meta">
             <div class="dr-mob-name">${m.name}</div>
-            <div class="dr-mob-lv">Lv. ${m.level} · <span class="mute-txt">公式待定</span></div>
+            <div class="dr-mob-lv">Lv. ${m.level} · 數值 ${valText} · <span class="${canKill ? "ok-txt" : "mute-txt"}">${canKill ? "推薦狩獵" : "未達門檻"}</span></div>
           </div>
         </div>
       `;
