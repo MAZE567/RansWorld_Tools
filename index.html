@@ -10933,7 +10933,8 @@ window.SKILL_ICONS_DATA = {};
     base: null,      // 起點：第一次通過交叉驗證的讀值 { lv, exp, pct, t }
     last: null,      // 最近一次通過交叉驗證的讀值
     pending: null,   // 待二次確認的異常讀值
-    rejectCount: 0
+    rejectCount: 0,
+    rs: { rp: null, meso: null }   // 紅寶石 / 楓幣累計狀態
   };
 
   const slotToken = { A: 0, B: 0 };
@@ -11480,7 +11481,7 @@ window.SKILL_ICONS_DATA = {};
     return ((raw && raw.items) || [])
       .filter((x) => x && typeof x.text === "string")
       .sort((a, b) => (b.score || 0) - (a.score || 0))
-      .map((x) => ({ text: x.text, score: Number(x.score) || 0 }));
+      .map((x) => ({ text: x.text, score: Number(x.score) || 0, poly: x.poly }));
   }
 
   function pdReadLevel(lines) {
@@ -11579,6 +11580,84 @@ window.SKILL_ICONS_DATA = {};
     return found.sort((a, b) => b.score - a.score);
   }
 
+
+  // ----- 畫面上方「紅寶石 / 楓幣」橫帶 -----
+  // 橫帶範圍（以整個畫面比例計）：左右 0.32~0.68、上下 0.05~0.165，兩種視窗實測皆涵蓋兩個數字。
+  const BAND = { x: .32, y: .05, w: .36, h: .115 };
+  const BAND_SPLIT = .485; // 文字中心在此比例以左為紅寶石、以右為楓幣
+
+  function pdCropBand(img, variant) {
+    const w = img.width, h = img.height;
+    const factor = [3, 4, 3][variant] || 3, pad = 20;
+    const x = BAND.x * w, y = BAND.y * h, ww = BAND.w * w, hh = BAND.h * h;
+    const c = document.createElement("canvas");
+    const sw = Math.round(ww * factor), sh = Math.round(hh * factor);
+    c.width = sw + pad * 2;
+    c.height = sh + pad * 2;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, ww, hh, pad, pad, sw, sh);
+    if (variant >= 1) {
+      const gain = variant === 1 ? 1.25 : 1.6;
+      const d = ctx.getImageData(0, 0, c.width, c.height);
+      for (let i = 0; i < d.data.length; i += 4) {
+        const g = .299 * d.data[i] + .587 * d.data[i + 1] + .114 * d.data[i + 2];
+        const n = Math.min(255, Math.max(0, (g - 140) * gain + 140));
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = n;
+      }
+      ctx.putImageData(d, 0, 0);
+    }
+    return { canvas: c, meta: { x, factor, pad, w } };
+  }
+
+  function pdPolyXSpan(poly) {
+    if (!Array.isArray(poly) || !poly.length) return null;
+    const xs = poly.map((pt) => (Array.isArray(pt) ? Number(pt[0]) : Number(pt && pt.x))).filter(Number.isFinite);
+    if (!xs.length) return null;
+    return [Math.min(...xs), Math.max(...xs)];
+  }
+
+  // 由橫帶辨識文字中，依左右位置分出紅寶石 / 楓幣；同一個值需在不同裁切變體中重複出現才算有支持
+  function pdReadResources(lines) {
+    const sides = { ruby: new Map(), meso: new Map() };
+    for (const line of lines) {
+      const span = pdPolyXSpan(line.poly);
+      if (!span || !line.meta) continue;
+      const text = String(line.text || "").replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
+      if (text.includes(":")) continue; // 計時器 00:36
+      const re = /\d{1,3}(?:,\d{3})+|\d+/g;
+      let m;
+      while ((m = re.exec(text))) {
+        const tok = m[0];
+        if (tok.includes(",") && !/^\d{1,3}(?:,\d{3})+$/.test(tok)) continue;
+        const digits = tok.replace(/,/g, "");
+        if (digits.length > 13) continue;
+        const value = Number(digits);
+        if (!Number.isSafeInteger(value)) continue;
+        const cx = span[0] + ((m.index + tok.length / 2) / Math.max(1, text.length)) * (span[1] - span[0]);
+        const ratio = (line.meta.x + (cx - line.meta.pad) / line.meta.factor) / line.meta.w;
+        const map = ratio < BAND_SPLIT ? sides.ruby : sides.meso;
+        const key = String(value);
+        const it = map.get(key) || { value, variants: new Set(), score: 0 };
+        it.variants.add(line.roi);
+        it.score += line.score;
+        map.set(key, it);
+      }
+    }
+    function pick(map) {
+      const arr = [...map.values()]
+        .map((i) => ({ value: i.value, support: i.variants.size, score: i.score }))
+        .sort((a, b) => b.support - a.support || b.score - a.score);
+      if (!arr.length) return null;
+      if (arr[1] && arr[1].support === arr[0].support) return null; // 不明確，不採信
+      return arr[0];
+    }
+    return { ruby: pick(sides.ruby), meso: pick(sides.meso) };
+  }
+
   // source：canvas / video / img / ImageBitmap 皆可
   async function paddleRecognize(source, progress) {
     const model = await ensurePaddleModel(progress);
@@ -11588,10 +11667,14 @@ window.SKILL_ICONS_DATA = {};
       if (ratio < 1.3 || ratio > 2.4) {
         throw new Error(`畫面比例 ${ratio.toFixed(2)} 不像完整遊戲畫面，請擷取含底部 Lv／EXP 列的完整視窗。`);
       }
-      const list = { level: [], pct: [], current: [], total: [] }, tasks = [];
+      const list = { level: [], pct: [], current: [], total: [], band: [] }, tasks = [];
       for (const field of ["level", "pct", "current", "total"]) {
         const count = field === "level" ? 2 : field === "pct" ? 4 : field === "current" ? 5 : 3;
         for (let v = 0; v < count; v += 1) tasks.push({ field, variant: v, canvas: pdCrop(img, field, v) });
+      }
+      for (let v = 0; v < 3; v += 1) {
+        const b = pdCropBand(img, v);
+        tasks.push({ field: "band", variant: v, canvas: b.canvas, meta: b.meta });
       }
       if (progress) progress(`辨識數字中（${tasks.length} 個區域）`);
       const batch = await boundedPromise(
@@ -11603,7 +11686,7 @@ window.SKILL_ICONS_DATA = {};
         throw new Error("OCR 回傳結果數量不符");
       }
       batch.forEach((r, i) => {
-        list[tasks[i].field].push(...pdAllTexts(r).map((x) => ({ ...x, roi: tasks[i].variant })));
+        list[tasks[i].field].push(...pdAllTexts(r).map((x) => ({ ...x, roi: tasks[i].variant, meta: tasks[i].meta })));
       });
 
       const level = pdReadLevel(list.level);
@@ -11620,9 +11703,12 @@ window.SKILL_ICONS_DATA = {};
         : (partial ? partial.pct : observed);
       const verified = Boolean(level && total && chosen && chosen.ratioMatch && chosen.support >= 1 && pct === derived && !partial);
       const diagnostics = pdTotalDiagnostics(list.total);
+      const resources = pdReadResources(list.band);
       const result = {
         level, pct, current, total: total || null,
         support: chosen ? chosen.support : 0,
+        ruby: resources.ruby,
+        meso: resources.meso,
         ocrTotalObserved: diagnostics[0] ? diagnostics[0].value : null,
         pctDerived: derived,
         reviewRequired: Boolean(partial),
@@ -11647,7 +11733,7 @@ window.SKILL_ICONS_DATA = {};
   window.RWSExpOcr = {
     recognize: paddleRecognizeQueued,
     lastResult: null,
-    parse: { readLevel: pdReadLevel, readPercents: pdReadPercents, readCurrents: pdReadCurrents, partialPct: pdPartialPct }
+    parse: { readLevel: pdReadLevel, readPercents: pdReadPercents, readCurrents: pdReadCurrents, partialPct: pdPartialPct, readResources: pdReadResources }
   };
 
   // ============================================================
@@ -11699,6 +11785,21 @@ window.SKILL_ICONS_DATA = {};
     if (expInput) expInput.value = String(r.current);
   }
 
+  function fillSlotResources(slot, r) {
+    const rubyEl = document.getElementById(`ruby${slot}`);
+    const mesoEl = document.getElementById(`meso${slot}`);
+    if (rubyEl && r.ruby && r.ruby.support >= 2) rubyEl.value = Number(r.ruby.value).toLocaleString("en-US");
+    if (mesoEl && r.meso && r.meso.support >= 2) mesoEl.value = Number(r.meso.value).toLocaleString("en-US");
+  }
+
+  function resourceSuffix(r) {
+    const ok = (x) => x && x.support >= 2;
+    const parts = [];
+    parts.push(ok(r.ruby) ? `紅寶石 ${Number(r.ruby.value).toLocaleString("en-US")}` : "紅寶石未讀到");
+    parts.push(ok(r.meso) ? `楓幣 ${Number(r.meso.value).toLocaleString("en-US")}` : "楓幣未讀到");
+    return ` · ${parts.join(" · ")}`;
+  }
+
   async function runSlotOcr(slot, source) {
     const token = ++slotToken[slot];
     const stale = () => slotToken[slot] !== token;
@@ -11709,11 +11810,12 @@ window.SKILL_ICONS_DATA = {};
         if (!stale()) setShotStatus(slot, `PaddleOCR · ${msg}`, "working");
       });
       if (stale()) return;
+      fillSlotResources(slot, r);
       if (r.verified) {
         fillSlotFromResult(slot, r);
         setShotStatus(
           slot,
-          `辨識完成 · Lv.${r.level} / EXP ${Number(r.current).toLocaleString()} (${Number(r.pct).toFixed(2)}%) · 交叉驗證一致`,
+          `辨識完成 · Lv.${r.level} / EXP ${Number(r.current).toLocaleString()} (${Number(r.pct).toFixed(2)}%) · 交叉驗證一致${resourceSuffix(r)}`,
           "success"
         );
       } else {
@@ -11724,7 +11826,7 @@ window.SKILL_ICONS_DATA = {};
             ? "辨識到部分數字但無法完全確認。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。"
             : "無法通過交叉驗證，未自動填入。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。"
         );
-        setShotStatus(slot, "PaddleOCR · 數值未通過驗證，請手動輸入（或按「重新辨識」）。", "warn");
+        setShotStatus(slot, `PaddleOCR · EXP 數值未通過驗證，請手動輸入（或按「重新辨識」）${resourceSuffix(r)}`, "warn");
       }
     } catch (err) {
       if (stale()) return;
@@ -11824,7 +11926,7 @@ window.SKILL_ICONS_DATA = {};
   }
 
   function copySlotBToA() {
-    const fields = ["time", "level", "expPct", "exp"];
+    const fields = ["time", "level", "expPct", "exp", "ruby", "meso"];
     fields.forEach((prefix) => {
       const elB = document.getElementById(`${prefix}B`);
       const elA = document.getElementById(`${prefix}A`);
@@ -11878,7 +11980,84 @@ window.SKILL_ICONS_DATA = {};
     });
   }
 
+  // 在起點 / 終點卡片動態加入「紅寶石」「楓幣」欄位，並建立「期間有消耗」提示區
+  function ensureResourceUi() {
+    [["A", "起點"], ["B", "終點"]].forEach(([slot, label]) => {
+      const expInput = document.getElementById(`exp${slot}`);
+      if (!expInput || document.getElementById(`ruby${slot}`)) return;
+      const anchor = expInput.closest(".field") || expInput.parentElement;
+      if (!anchor) return;
+      const html = `
+        <div class="field" data-rs-field="1">
+          <label for="ruby${slot}">${label}紅寶石（選填）</label>
+          <input id="ruby${slot}" type="text" inputmode="numeric" placeholder="例：135,585">
+        </div>
+        <div class="field" data-rs-field="1">
+          <label for="meso${slot}">${label}楓幣（選填）</label>
+          <input id="meso${slot}" type="text" inputmode="numeric" placeholder="例：8,560,466,379">
+        </div>`;
+      anchor.insertAdjacentHTML("afterend", html);
+    });
+    const err = document.getElementById("calcError");
+    if (err && !document.getElementById("rsSpendNote")) {
+      const note = document.createElement("div");
+      note.id = "rsSpendNote";
+      note.style.cssText = "display:none;margin-top:8px;padding:8px 10px;border:1px solid #6a5a2a;border-radius:8px;background:#2a2412;color:#ffd36a;font-size:12px;font-weight:700";
+      err.insertAdjacentElement("afterend", note);
+    }
+  }
+
+  function setSpendNote(spentRp, spentMeso) {
+    const el = document.getElementById("rsSpendNote");
+    if (!el) return;
+    const parts = [];
+    if (spentRp) parts.push("紅寶石");
+    if (spentMeso) parts.push("楓幣");
+    if (!parts.length) {
+      el.style.display = "none";
+      el.textContent = "";
+      return;
+    }
+    el.textContent = `提示：期間有消耗${parts.join(" / ")}`;
+    el.style.display = "block";
+  }
+
+  function setResourceOutputs(rpGain, mesoGain, rpMinutes, mesoMinutes) {
+    const put = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const rate = (gain, minutes, per) => (
+      Number.isFinite(gain) && Number.isFinite(minutes) && minutes >= 1 / 6 ? formatBig(gain / minutes * per) : "-"
+    );
+    put("outRpGain", Number.isFinite(rpGain) ? formatBig(rpGain) : "-");
+    put("rpPerMin", rate(rpGain, rpMinutes, 1));
+    put("rpPerHour", rate(rpGain, rpMinutes, 60));
+    put("rpPerDay", rate(rpGain, rpMinutes, 1440));
+    put("outMesoGain", Number.isFinite(mesoGain) ? formatBig(mesoGain) : "-");
+    put("mesoPerMin", rate(mesoGain, mesoMinutes, 1));
+    put("mesoPerHour", rate(mesoGain, mesoMinutes, 60));
+    put("mesoPerDay", rate(mesoGain, mesoMinutes, 1440));
+  }
+
+  function readSlotNumber(id) {
+    const el = document.getElementById(id);
+    if (!el || !String(el.value || "").trim()) return NaN;
+    const v = parseGameNumber(el.value);
+    return Number.isFinite(v) && v >= 0 ? v : NaN;
+  }
+
+  // 起點 / 終點：直接以終點減起點，若終點較少則提示「期間有消耗」
+  function snapshotResourceParams() {
+    const rA = readSlotNumber("rubyA"), rB = readSlotNumber("rubyB");
+    const mA = readSlotNumber("mesoA"), mB = readSlotNumber("mesoB");
+    const rpGain = Number.isFinite(rA) && Number.isFinite(rB) ? rB - rA : NaN;
+    const mesoGain = Number.isFinite(mA) && Number.isFinite(mB) ? mB - mA : NaN;
+    return { rpGain, mesoGain, spentRp: rpGain < 0, spentMeso: mesoGain < 0 };
+  }
+
   function setupSnapshotButtons() {
+    ensureResourceUi();
     const capBtnA = document.getElementById("capWinBtnA");
     const capBtnB = document.getElementById("capWinBtnB");
     const clearBtnA = document.getElementById("shotClearA");
@@ -12074,7 +12253,13 @@ window.SKILL_ICONS_DATA = {};
     currentLv,
     currentExp,
     startDate,
-    nowDate
+    nowDate,
+    rpGain = NaN,
+    mesoGain = NaN,
+    rpMinutes = elapsedMinutes,
+    mesoMinutes = elapsedMinutes,
+    spentRp = false,
+    spentMeso = false
   }) {
     const expPerMin = expGain / elapsedMinutes;
     const expPerHour = expPerMin * 60;
@@ -12098,6 +12283,9 @@ window.SKILL_ICONS_DATA = {};
     if (elExpMin) elExpMin.textContent = formatBig(expPerMin);
     if (elExpHr) elExpHr.textContent = formatBig(expPerHour);
     if (elExpDay) elExpDay.textContent = formatBig(expPerDay);
+
+    setResourceOutputs(rpGain, mesoGain, rpMinutes, mesoMinutes);
+    setSpendNote(spentRp, spentMeso);
 
     renderNextFiveLevels(currentLv, currentExp, expPerMin, nowDate);
 
@@ -12144,6 +12332,7 @@ window.SKILL_ICONS_DATA = {};
   }
 
   function resetCaptureCalc() {
+    capState.rs = { rp: null, meso: null };
     capState.base = null;
     capState.last = null;
     capState.pending = null;
@@ -12156,6 +12345,71 @@ window.SKILL_ICONS_DATA = {};
     if (elEl) elEl.textContent = "00:00:00";
     if (minEl) minEl.textContent = "0";
     if (fillEl) fillEl.style.width = "0%";
+  }
+
+  // 紅寶石 / 楓幣即時累計：增加的部分計入「獲得」，減少的部分視為消耗（不計入獲得量）
+  function handleLiveResource(kind, value, t) {
+    const R = capState.rs[kind];
+    if (!R) {
+      capState.rs[kind] = { base: { v: value, t }, last: { v: value, t }, gain: 0, spent: 0, pending: null };
+      return;
+    }
+    const prev = R.last.v;
+    const rel = prev > 0 ? Math.abs(value - prev) / prev : (value === prev ? 0 : 1);
+    if (rel > 0.2) {
+      // 單次變化超過 20%：先視為可能誤讀，下次讀值接近才採信
+      const p = R.pending;
+      if (p && Math.abs(value - p.v) <= Math.max(1, p.v * 0.1)) {
+        R.pending = null;
+      } else {
+        R.pending = { v: value, t };
+        return;
+      }
+    } else {
+      R.pending = null;
+    }
+    const d = value - prev;
+    if (d > 0) R.gain += d;
+    else if (d < 0) R.spent += -d;
+    R.last = { v: value, t };
+  }
+
+  function liveResState(kind) {
+    const R = capState.rs[kind];
+    if (!R) return { gain: NaN, minutes: NaN, spent: false };
+    return { gain: R.gain, minutes: (R.last.t - R.base.t) / 60000, spent: R.spent > 0 };
+  }
+
+  function liveResourceParams() {
+    const rp = liveResState("rp"), meso = liveResState("meso");
+    return {
+      rpGain: rp.gain, rpMinutes: rp.minutes, spentRp: rp.spent,
+      mesoGain: meso.gain, mesoMinutes: meso.minutes, spentMeso: meso.spent
+    };
+  }
+
+  // 與起點相隔至少 10 秒才套用到下方效益 / 升等 / 轉生推薦，避免剛開始數值亂跳
+  function pushLiveOutputs() {
+    const b = capState.base, l = capState.last;
+    const res = liveResourceParams();
+    if (b && l && (l.t - b.t) / 1000 >= 10) {
+      const gained = computeGainedExpResetPerLevel(b.lv, b.exp, l.lv, l.exp);
+      if (Number.isFinite(gained) && gained >= 0) {
+        setError("");
+        applyComputedOutputs({
+          elapsedMinutes: (l.t - b.t) / 60000,
+          expGain: gained,
+          currentLv: l.lv,
+          currentExp: l.exp,
+          startDate: new Date(b.t),
+          nowDate: new Date(l.t),
+          ...res
+        });
+        return;
+      }
+    }
+    setResourceOutputs(res.rpGain, res.mesoGain, res.rpMinutes, res.mesoMinutes);
+    setSpendNote(res.spentRp, res.spentMeso);
   }
 
   function handleLiveReading(rd) {
@@ -12205,19 +12459,6 @@ window.SKILL_ICONS_DATA = {};
       `已驗證 · Lv.${rd.lv} / EXP ${rd.exp.toLocaleString()} (${rd.pct.toFixed(2)}%) · 累計 +${formatCompactUnit(gained)}`,
       "success"
     );
-
-    // 與起點相隔至少 10 秒才套用到下方效益 / 升等 / 轉生推薦，避免剛開始數值亂跳
-    if (elapsedSec >= 10) {
-      setError("");
-      applyComputedOutputs({
-        elapsedMinutes: elapsedSec / 60,
-        expGain: gained,
-        currentLv: rd.lv,
-        currentExp: rd.exp,
-        startDate: new Date(capState.base.t),
-        nowDate: new Date(rd.t)
-      });
-    }
   }
 
   function scheduleLiveTick(sec) {
@@ -12247,6 +12488,17 @@ window.SKILL_ICONS_DATA = {};
       });
       if (!capState.stream || capState.session !== session) return;
 
+      // 紅寶石 / 楓幣：需至少 2 種裁切變體讀到相同值才採信
+      let updated = false;
+      if (r.ruby && r.ruby.support >= 2) {
+        handleLiveResource("rp", r.ruby.value, grabTime);
+        updated = true;
+      }
+      if (r.meso && r.meso.support >= 2) {
+        handleLiveResource("meso", r.meso.value, grabTime);
+        updated = true;
+      }
+
       // 即時模式比抓拍更嚴格：目前 EXP 必須在至少 2 個裁切區域被讀到
       if (!r.verified || r.support < 2) {
         capState.rejectCount += 1;
@@ -12254,7 +12506,9 @@ window.SKILL_ICONS_DATA = {};
       } else {
         capState.rejectCount = 0;
         handleLiveReading({ lv: r.level, exp: Number(r.current), pct: Number(r.pct), t: grabTime });
+        updated = true;
       }
+      if (updated) pushLiveOutputs();
     } catch (err) {
       if (capState.stream && capState.session === session) {
         if (err && err.code === "PADDLE_LOAD") {
@@ -12388,6 +12642,16 @@ window.SKILL_ICONS_DATA = {};
         }
         capState.base = capState.last;
         capState.pending = null;
+        ["rp", "meso"].forEach((k) => {
+          const R = capState.rs[k];
+          if (R) {
+            R.base = R.last;
+            R.gain = 0;
+            R.spent = 0;
+            R.pending = null;
+          }
+        });
+        setSpendNote(false, false);
         renderLiveStats(capState.last, 0, 0);
         setCapStatus(`已重置起點 · Lv.${capState.last.lv} / EXP ${capState.last.exp.toLocaleString()}`, "success");
       });
@@ -12479,7 +12743,8 @@ window.SKILL_ICONS_DATA = {};
       currentLv: lvB,
       currentExp: expB,
       startDate: dateA,
-      nowDate: dateB
+      nowDate: dateB,
+      ...snapshotResourceParams()
     });
   }
 
@@ -12511,7 +12776,8 @@ window.SKILL_ICONS_DATA = {};
         currentLv: capState.last.lv,
         currentExp: capState.last.exp,
         startDate: new Date(capState.base.t),
-        nowDate: new Date(capState.last.t)
+        nowDate: new Date(capState.last.t),
+        ...liveResourceParams()
       });
       return;
     }
