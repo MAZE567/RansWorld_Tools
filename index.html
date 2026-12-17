@@ -12499,20 +12499,18 @@ window.SKILL_ICONS_DATA = {};
     "盜賊": ["短劍", "拳套"]
   };
 
-  const PHYS_THRESHOLDS = {
-    "SSS以下": 10000,
-    "全SSS": 10000,
-    "全L": 10000,
-    "全LL": 8800,
-    "全LLL": 6900
+  const BASE_THRESHOLD = {
+    phys: 9500,
+    mag: 950
   };
 
-  const MAG_THRESHOLDS = {
-    "SSS以下": 1000,
-    "全SSS": 1000,
-    "全L": 1000,
-    "全LL": 920,
-    "全LLL": 500
+  // 以固定門檻（物理 9500 / 魔法 950）算出的等級作為「全L」基準，再依最高技能等級加減
+  const TIER_LEVEL_OFFSETS = {
+    "SSS以下": -30,
+    "全SSS": -15,
+    "全L": 0,
+    "全LL": 25,
+    "全LLL": 70
   };
 
   const VALID_TIERS = ["SSS以下", "全SSS", "全L", "全LL", "全LLL"];
@@ -12743,17 +12741,20 @@ window.SKILL_ICONS_DATA = {};
   }
 
   function getThreshold(st) {
-    const isMage = st.job === "法師";
-    const table = isMage ? MAG_THRESHOLDS : PHYS_THRESHOLDS;
-    return table[st.skillMaxTier] ?? (isMage ? 1000 : 10000);
+    return st.job === "法師" ? BASE_THRESHOLD.mag : BASE_THRESHOLD.phys;
   }
 
-  function calcMonsterResult(st, monsterLevel) {
+  function getTierOffset(st) {
+    return Object.prototype.hasOwnProperty.call(TIER_LEVEL_OFFSETS, st.skillMaxTier)
+      ? TIER_LEVEL_OFFSETS[st.skillMaxTier]
+      : 0;
+  }
+
+  function calcEffectiveStat(st, monsterLevel) {
     const charLv = Number(st.baseLevel) || 0;
     const mobLv = Number(monsterLevel) || 0;
     const ignorePct = Math.max(0, Math.min(100, Number(st.ignorePct) || 0));
     const stat = Math.max(0, Number(st.attackPower) || 0);
-    const threshold = getThreshold(st);
 
     // 攻擊力/魔力 * (1 - (怪物等級 - 角色等級) * (1 - 等差無視數值 / 100) / 100)
     const lvDiff = mobLv - charLv;
@@ -12761,9 +12762,31 @@ window.SKILL_ICONS_DATA = {};
     let mult = 1 - lvDiff * effectiveIgnoreFrac;
     if (!Number.isFinite(mult) || mult < 0) mult = 0;
 
-    const finalValue = stat * mult;
+    return {
+      finalValue: stat * mult,
+      mult
+    };
+  }
+
+  function calcBaseMaxMonsterLevel(st) {
+    const charLv = Number(st.baseLevel) || 0;
+    const threshold = getThreshold(st);
+    const baseRecommended = MONSTER_LIST.filter((m) => {
+      if (m.level <= charLv) return true;
+      return calcEffectiveStat(st, m.level).finalValue > threshold;
+    });
+    return baseRecommended.length ? baseRecommended[baseRecommended.length - 1].level : charLv;
+  }
+
+  function calcMonsterResult(st, monsterLevel, recommendedMaxLv) {
+    const charLv = Number(st.baseLevel) || 0;
+    const mobLv = Number(monsterLevel) || 0;
+    const threshold = getThreshold(st);
+    const { finalValue, mult } = calcEffectiveStat(st, mobLv);
+    const targetMaxLv = Number.isFinite(recommendedMaxLv) ? recommendedMaxLv : charLv;
+
     // 最少讓玩家可以打同等級（及以下）怪物
-    const isRecommended = mobLv <= charLv ? true : finalValue > threshold;
+    const isRecommended = mobLv <= Math.max(charLv, targetMaxLv);
 
     return {
       finalValue,
@@ -12839,9 +12862,14 @@ window.SKILL_ICONS_DATA = {};
     const lv = Math.max(1, Number(st.baseLevel) || 0);
     const ignore = Math.max(0, Number(st.ignorePct) || 0);
 
+    const tierOffset = getTierOffset(st);
+    const baseMaxLv = calcBaseMaxMonsterLevel(st);
+    const finalMaxLv = Math.max(lv, baseMaxLv + tierOffset);
+    const offsetText = tierOffset > 0 ? `+${tierOffset}` : String(tierOffset);
+
     const evaluated = MONSTER_LIST.map((m) => ({
       ...m,
-      eval: calcMonsterResult(st, m.level)
+      eval: calcMonsterResult(st, m.level, finalMaxLv)
     }));
 
     const recommendedList = evaluated.filter((m) => m.eval.isRecommended);
@@ -12853,19 +12881,15 @@ window.SKILL_ICONS_DATA = {};
     const detailEl = document.getElementById("drOutBreakdown");
 
     if (maxLvEl) {
-      maxLvEl.textContent = bestMob ? `Lv. ${bestMob.level}` : `Lv. ${lv}`;
+      maxLvEl.textContent = `Lv. ${finalMaxLv}`;
     }
     if (gainEl) {
-      if (bestMob) {
-        const diff = bestMob.level - lv;
-        gainEl.textContent = `${diff >= 0 ? "+" : ""}${diff} 等（門檻 > ${threshold.toLocaleString()}）`;
-      } else {
-        gainEl.textContent = `門檻需 > ${threshold.toLocaleString()}`;
-      }
+      const diff = finalMaxLv - lv;
+      gainEl.textContent = `${diff >= 0 ? "+" : ""}${diff} 等（L 基準 Lv.${baseMaxLv}，${st.skillMaxTier} ${offsetText}）`;
     }
     if (detailEl) {
       detailEl.textContent =
-        `${isMage ? "魔法" : "物理"}判定（${st.job}·${st.weapon}）｜${statName} ${statVal.toLocaleString()} · 等級 Lv.${lv} · 等差無視 ${ignore}% · 技能 ${st.skillMaxTier}（需 > ${threshold.toLocaleString()}）`;
+        `${isMage ? "魔法" : "物理"}判定（${st.job}·${st.weapon}）｜${statName} ${statVal.toLocaleString()} · 等級 Lv.${lv} · 等差無視 ${ignore}% · 固定門檻 > ${threshold.toLocaleString()} · 技能 ${st.skillMaxTier} (${offsetText} 等)`;
     }
 
     const bestNameEl = document.getElementById("drBestMobName");
