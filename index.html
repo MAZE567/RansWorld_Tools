@@ -11093,13 +11093,24 @@ window.SKILL_ICONS_DATA = {};
     } catch (_) {}
   }
 
-  // === 100% 照韓版原始碼的 OCR 函式 ===
+  // === 韓版原始碼 OCR 函式 ===
   async function getOcrWorker() {
     if (!window.Tesseract) {
-      throw new Error("找不到 Tesseract OCR 元件，請確認網路連線。");
+      throw new Error("無法載入 OCR 元件，請確認網路連線。");
     }
     if (!ocrWorkerPromise) {
-      ocrWorkerPromise = await window.Tesseract.createWorker("eng", 1, {});
+      ocrWorkerPromise = await window.Tesseract.createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "loading tesseract core" || m.status === "initializing tesseract") {
+            ["A", "B"].forEach((s) => {
+              const el = document.getElementById("shotStatus" + s);
+              if (el && el.classList.contains("working")) {
+                el.textContent = "正在準備 OCR 辨識引擎...";
+              }
+            });
+          }
+        }
+      });
     }
     return ocrWorkerPromise;
   }
@@ -11280,22 +11291,22 @@ window.SKILL_ICONS_DATA = {};
 
     const ratio = nw / nh;
     if (ratio < 1.45 || ratio > 2.05) {
-      throw new Error("請選擇接近全畫面的遊戲／模擬器視窗。");
+      throw new Error("請使用接近完整遊戲畫面的視窗擷取。");
     }
 
     const worker = await getOcrWorker();
     const levelResult = await ocrLevel(worker, sourceEl);
-    if (!levelResult) throw new Error("未能辨識 Lv。");
+    if (!levelResult) throw new Error("未能辨識等級 (Lv)。");
     const lv = levelResult.lv;
 
     const total = getTotalExpForLevel(lv);
-    if (!total) throw new Error(`Lv.${lv} 查無升級所需 EXP。`);
+    if (!total) throw new Error(`找不到 Lv.${lv} 所需的升級經驗資料。`);
 
     const expResult = await ocrCurrentExp(worker, sourceEl, total);
-    if (!expResult) throw new Error("未能辨識目前 EXP。");
+    if (!expResult) throw new Error("未能辨識目前經驗值 (EXP)。");
 
     const current = Math.round(expResult.value);
-    if (current < 0 || current > total) throw new Error("辨識出的 EXP 超出合理範圍。");
+    if (current < 0 || current > total) throw new Error("辨識出的經驗值超出該等級範圍。");
 
     const pct = Number(((current / total) * 100).toFixed(2));
 
@@ -11360,7 +11371,7 @@ window.SKILL_ICONS_DATA = {};
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
 
-      setShotStatus(slot, "Lv / EXP 文자인식 중...", "working");
+      setShotStatus(slot, "正在辨識等級 (Lv) 與經驗值 (EXP)...", "working");
 
       ocrQueue = ocrQueue.then(async () => {
         try {
@@ -11403,8 +11414,8 @@ window.SKILL_ICONS_DATA = {};
       clearSnapshotSlot("A");
     }
 
-    setShotStatus("A", "已將 B 覆蓋至起點 A。", "success");
-    setShotStatus("B", "已覆蓋至 A，可重新擷取 B。", "");
+    setShotStatus("A", "已將終點 B 覆蓋至起點 A。", "success");
+    setShotStatus("B", "已覆蓋至 A，可重新擷取終點 B。", "");
   }
 
   function setupExpSync(slot) {
@@ -11456,10 +11467,10 @@ window.SKILL_ICONS_DATA = {};
       reOcrBtnA.addEventListener("click", () => {
         const img = document.getElementById("shotPreviewA");
         if (!img || !img.src) {
-          setShotStatus("A", "尚未抓拍 A 視窗。", "warn");
+          setShotStatus("A", "尚未抓拍起點 A 視窗。", "warn");
           return;
         }
-        setShotStatus("A", "Lv / EXP 文자인식 중...", "working");
+        setShotStatus("A", "正在重新辨識等級 (Lv) 與經驗值 (EXP)...", "working");
         ocrQueue = ocrQueue.then(async () => {
           try {
             const res = await runKoreanHudOcrOnSource(img, "A");
@@ -11475,14 +11486,14 @@ window.SKILL_ICONS_DATA = {};
       reOcrBtnB.addEventListener("click", () => {
         const img = document.getElementById("shotPreviewB");
         if (!img || !img.src) {
-          setShotStatus("B", "尚未抓拍 B 視窗。", "warn");
+          setShotStatus("B", "尚未抓拍終點 B 視窗。", "warn");
           return;
         }
-        setShotStatus("B", "Lv / EXP 文자인식 중...", "working");
+        setShotStatus("B", "正在重新辨識等級 (Lv) 與經驗值 (EXP)...", "working");
         ocrQueue = ocrQueue.then(async () => {
           try {
             const res = await runKoreanHudOcrOnSource(img, "B");
-            setShotStatus("B", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()}} (${res.pct.toFixed(2)}%)`, "success");
+            setShotStatus("B", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
           } catch (err) {
             setShotStatus("B", err && err.message ? err.message : "辨識失敗。", "error");
           }
