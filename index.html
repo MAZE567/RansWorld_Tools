@@ -10927,13 +10927,16 @@ window.SKILL_ICONS_DATA = {};
     stream: null,
     raf: 0,
     timer: null,
-    startTime: 0,
-    baseExp: null,
-    lastExp: null,
-    lastLv: null,
-    lastSyncUiTime: 0,
-    ocrBusy: false
+    session: 0,
+    busy: false,
+    intervalSec: 5,
+    base: null,      // 起點：第一次通過交叉驗證的讀值 { lv, exp, pct, t }
+    last: null,      // 最近一次通過交叉驗證的讀值
+    pending: null,   // 待二次確認的異常讀值
+    rejectCount: 0
   };
+
+  const slotToken = { A: 0, B: 0 };
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -11322,6 +11325,437 @@ window.SKILL_ICONS_DATA = {};
     return { lv, current, total, pct };
   }
 
+  // ============================================================
+  // PaddleOCR v3 辨識引擎（移植自原作者 RansWorldSimulator）
+  // 流程：Lv / 進度% / 目前EXP / 總EXP 四個欄位分開裁切，多種變體批次辨識，
+  //       再用「本站等級經驗表」交叉驗證（目前EXP ÷ 總EXP 必須等於畫面上的 %）。
+  //       驗證通過才自動填入；不通過就不亂猜，顯示放大原圖請使用者手動輸入。
+  // ============================================================
+  const CAP_INTERVAL_KEY = "ransworld_hub_cap_interval_v1";
+  const PADDLE_CDNS = [
+    { name: "jsDelivr", url: "https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm" },
+    { name: "Fastly", url: "https://fastly.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm" },
+    { name: "esm.sh", url: "https://esm.sh/@paddleocr/paddleocr-js@0.4.2?bundle" }
+  ];
+  let paddleInstance = null;
+  let paddlePending = null;
+  let paddleStage = "模型尚未載入";
+  let paddleAttempt = 0;
+  let paddleQueue = Promise.resolve();
+  let paddleSdkName = "";
+
+  const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function boundedPromise(promise, ms, label) {
+    let timer = null;
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} 逾時（${Math.round(ms / 1000)} 秒）`)), ms);
+      })
+    ]).finally(() => {
+      if (timer !== null) clearTimeout(timer);
+    });
+  }
+
+  function paddleLoadError(message) {
+    const e = new Error(message);
+    e.code = "PADDLE_LOAD";
+    return e;
+  }
+
+  function pdDigits(value) {
+    return String(value ?? "").replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/[^0-9]/g, "");
+  }
+
+  async function ensurePaddleModel(progress) {
+    if (paddleInstance) {
+      if (progress) progress("PaddleOCR 模型準備完成");
+      return paddleInstance;
+    }
+    if (paddlePending) {
+      if (progress) progress(`${paddleStage} · 等待既有初始化作業`);
+      return paddlePending;
+    }
+    const token = ++paddleAttempt;
+    paddlePending = (async () => {
+      if (!/^https?:$/.test(location.protocol)) {
+        throw paddleLoadError("PaddleOCR 需在 http(s) 下執行（請用本機伺服器或 GitHub Pages 開啟）");
+      }
+      const problems = [];
+      for (const source of PADDLE_CDNS) {
+        try {
+          paddleStage = `連線 SDK · ${source.name}`;
+          if (progress) progress(paddleStage);
+          const mod = await boundedPromise(import(source.url), 20000, `SDK 連線 · ${source.name}`);
+          const paddle = mod && mod.PaddleOCR;
+          if (!paddle || typeof paddle.create !== "function") {
+            throw new Error("找不到 PaddleOCR 初始化功能");
+          }
+          for (let attempt = 1; attempt <= 2; attempt += 1) {
+            try {
+              paddleStage = `下載並初始化模型 · ${source.name} ${attempt}/2`;
+              if (progress) progress(paddleStage);
+              const model = await boundedPromise(
+                paddle.create({ lang: "en", ocrVersion: "PP-OCRv6", ortOptions: { backend: "auto" } }),
+                90000,
+                `模型初始化 · ${source.name}`
+              );
+              if (token !== paddleAttempt) throw new Error("已忽略較舊的初始化結果");
+              paddleInstance = model;
+              paddleSdkName = source.name;
+              paddleStage = "PaddleOCR 模型準備完成";
+              if (progress) progress(paddleStage);
+              return paddleInstance;
+            } catch (e) {
+              if (attempt === 2) throw e;
+              paddleStage = `模型初始化重試 · ${source.name}`;
+              if (progress) progress(paddleStage);
+              await sleepMs(900);
+            }
+          }
+        } catch (e) {
+          problems.push(`${source.name}: ${String((e && e.message) || e)}`);
+        }
+      }
+      throw paddleLoadError(`模型下載失敗 · ${problems.join(" | ")}`);
+    })();
+    try {
+      return await paddlePending;
+    } finally {
+      if (!paddleInstance) {
+        paddlePending = null;
+        paddleStage = "模型初始化失敗";
+      }
+    }
+  }
+
+  // 依欄位與變體裁切 HUD（座標與原作者一致：Lv 用比例，其餘以畫面底部像素定位）
+  function pdCrop(img, field, variant) {
+    const w = img.width, h = img.height, factor = variant % 2 ? 6 : 5;
+    const baseVariant = field === "pct" && variant >= 3 ? 0
+      : field === "current" && variant >= 4 ? 0
+      : field === "total" && variant >= 2 ? 0 : variant;
+    const secondary = (field === "pct" && variant >= 3) || (field === "current" && variant >= 4) || (field === "total" && variant >= 2);
+    let x, y, ww, hh;
+    if (field === "level") {
+      x = .083 * w; y = .878 * h; ww = .129 * w; hh = .080 * h;
+    } else {
+      y = h - (secondary ? 66 : 42); hh = 35;
+      if (field === "pct") {
+        x = (.337 + (baseVariant === 1 ? .028 : baseVariant === 2 ? .052 : 0)) * w;
+        ww = (baseVariant === 0 ? .14 : .105) * w;
+      } else if (field === "current") {
+        x = (.388 + baseVariant * .018) * w;
+        ww = (baseVariant === 0 ? .215 : baseVariant === 1 ? .192 : .169) * w;
+      } else {
+        x = (.505 + baseVariant * .05) * w;
+        ww = (baseVariant === 0 ? .225 : .18) * w;
+      }
+    }
+    const c = document.createElement("canvas");
+    const sw = Math.round(ww * factor), sh = Math.round(hh * factor);
+    const levelCrop = field === "level";
+    c.width = sw + (levelCrop ? 48 : 40);
+    c.height = sh + (levelCrop ? 38 : 36);
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = levelCrop ? "#101827" : "#0d1320";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, ww, hh, levelCrop ? 24 : 20, 18, sw, sh);
+    if (variant % 2) {
+      const d = ctx.getImageData(0, 0, c.width, c.height);
+      for (let i = 0; i < d.data.length; i += 4) {
+        const g = .299 * d.data[i] + .587 * d.data[i + 1] + .114 * d.data[i + 2];
+        const n = Math.min(255, Math.max(0, (g - 128) * 1.22 + 128));
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = n;
+      }
+      ctx.putImageData(d, 0, 0);
+    }
+    return c;
+  }
+
+  function pdAllTexts(raw) {
+    return ((raw && raw.items) || [])
+      .filter((x) => x && typeof x.text === "string")
+      .sort((a, b) => (b.score || 0) - (a.score || 0))
+      .map((x) => ({ text: x.text, score: Number(x.score) || 0 }));
+  }
+
+  function pdReadLevel(lines) {
+    for (const s of lines.map((x) => x.text)) {
+      const m = s.match(/(?:lv[.\s]*)?(\d{2,3})/i);
+      if (m) {
+        const n = Number(m[1]);
+        if (n >= 1 && n <= 600) return n;
+      }
+    }
+    return null;
+  }
+
+  function pdReadPercents(lines) {
+    const found = new Map();
+    function put(n, score, raw) {
+      if (n < 0 || n >= 100 || !Number.isFinite(n)) return;
+      const val = Number(n.toFixed(2)), key = String(val);
+      const item = found.get(key) || { value: val, score: 0, support: 0, raw: [] };
+      item.support += 1;
+      item.score += Math.max(0, score);
+      if (item.raw.length < 8) item.raw.push(raw);
+      found.set(key, item);
+    }
+    for (const { text, score } of lines) {
+      const s = String(text || "").replace(/(\d{1,2})[:：](\d{2})(?=%)/g, "$1.$2").replace(/,/g, ".");
+      for (const m of s.matchAll(/(?:^|[^\d])(\d{1,2})\s*[.]\s*(\d{2})(?:%|[^\d]|$)/g)) {
+        put(Number(m[1] + "." + m[2]), score, text);
+      }
+      const m = s.trim().match(/^(\d{1,2})%(\d{2})%?$/);
+      if (m) put(Number(m[1] + "." + m[2]), score * .7, text);
+    }
+    return [...found.values()].sort((a, b) => b.support - a.support || b.score - a.score);
+  }
+
+  function pdReadCurrents(lines, tableTotal, percents) {
+    const obs = new Map(), expLen = tableTotal ? String(tableTotal).length : null;
+    function put(raw, score, origin) {
+      if (!raw || !/^\d+$/.test(raw) || raw.length < 7 || raw.length > 13) return;
+      const n = Number(raw);
+      if (!Number.isSafeInteger(n) || n < 0 || (tableTotal && n >= tableTotal)) return;
+      const key = String(n), c = obs.get(key) || { value: key, support: 0, score: 0, raws: [] };
+      c.support += 1;
+      c.score += score;
+      c.raws.push(origin);
+      obs.set(key, c);
+    }
+    for (const { text, score } of lines) {
+      let s = String(text || "").trim();
+      if (s.includes("(")) s = s.substring(s.lastIndexOf("(") + 1);
+      if (s.includes("/")) s = s.split("/")[0];
+      for (const g of s.match(/\d{1,3}(?:,\d{3}){2,4}/g) || []) put(pdDigits(g), score, text);
+      put(pdDigits(s), score, text);
+    }
+    const chosen = [...obs.values()];
+    for (const c of chosen) {
+      const n = Number(c.value);
+      c.ratio = tableTotal ? Math.round(n / tableTotal * 10000) / 100 : null;
+      c.ratioMatch = percents.some((p) => p.value === c.ratio);
+      c.lengthPlausible = !expLen || c.value.length >= Math.max(7, expLen - 2);
+      c.rank = (c.ratioMatch ? 40 : 0) + (c.lengthPlausible ? 8 : 0) + c.support * 4 + c.score;
+    }
+    return chosen.sort((a, b) => b.rank - a.rank || b.support - a.support);
+  }
+
+  function pdPartialPct(lines, pool, total) {
+    if (!Number.isSafeInteger(total) || total <= 0 || pool.some((c) => c.ratioMatch)) return null;
+    const suffixes = new Set();
+    for (const { text } of lines) {
+      for (const m of String(text || "").matchAll(/(?:^|[^0-9])(?:[0-9]{1,2}[.:：])?([0-9]{2})%(?=[^0-9]|$)/g)) {
+        suffixes.add(m[1]);
+      }
+    }
+    if (!suffixes.size) return null;
+    const plausible = pool.filter((c) => {
+      if (c.support < 2 || c.ratio == null || !Number.isSafeInteger(Number(c.value))) return false;
+      if (!suffixes.has(c.ratio.toFixed(2).split(".")[1])) return false;
+      return new Set(c.raws).size >= 2;
+    });
+    if (plausible.length !== 1) return null;
+    const c = plausible[0];
+    return { current: c.value, pct: c.ratio, support: c.support, reason: "OCR-fragment+EXP-ratio (manual review)", suffixes: [...suffixes] };
+  }
+
+  function pdTotalDiagnostics(lines) {
+    const found = [];
+    for (const { text, score } of lines) {
+      let s = String(text || "");
+      if (s.includes("/")) s = s.split("/").pop();
+      const groups = [...s.matchAll(/\d{1,3}(?:,\d{3}){2,5}/g)].map((m) => pdDigits(m[0]));
+      groups.push(pdDigits(s));
+      for (const v of groups) {
+        if (v.length >= 7 && v.length <= 13) found.push({ value: v, score, raw: text });
+      }
+    }
+    return found.sort((a, b) => b.score - a.score);
+  }
+
+  // source：canvas / video / img / ImageBitmap 皆可
+  async function paddleRecognize(source, progress) {
+    const model = await ensurePaddleModel(progress);
+    const img = await createImageBitmap(source);
+    try {
+      const ratio = img.width / img.height;
+      if (ratio < 1.3 || ratio > 2.4) {
+        throw new Error(`畫面比例 ${ratio.toFixed(2)} 不像完整遊戲畫面，請擷取含底部 Lv／EXP 列的完整視窗。`);
+      }
+      const list = { level: [], pct: [], current: [], total: [] }, tasks = [];
+      for (const field of ["level", "pct", "current", "total"]) {
+        const count = field === "level" ? 2 : field === "pct" ? 4 : field === "current" ? 5 : 3;
+        for (let v = 0; v < count; v += 1) tasks.push({ field, variant: v, canvas: pdCrop(img, field, v) });
+      }
+      if (progress) progress(`辨識數字中（${tasks.length} 個區域）`);
+      const batch = await boundedPromise(
+        model.predict(tasks.map((t) => t.canvas), { textRecScoreThresh: 0 }),
+        90000,
+        "畫面數字辨識"
+      );
+      if (!Array.isArray(batch) || batch.length !== tasks.length) {
+        throw new Error("OCR 回傳結果數量不符");
+      }
+      batch.forEach((r, i) => {
+        list[tasks[i].field].push(...pdAllTexts(r).map((x) => ({ ...x, roi: tasks[i].variant })));
+      });
+
+      const level = pdReadLevel(list.level);
+      const total = level ? getTotalExpForLevel(level) : 0;
+      const percents = pdReadPercents(list.pct);
+      const pool = pdReadCurrents(list.current, total, percents);
+      const partial = pdPartialPct(list.pct, pool, total);
+      const chosen = (partial ? pool.find((c) => c.value === partial.current) : null) || pool[0] || null;
+      const current = chosen ? chosen.value : null;
+      const derived = current != null && total ? Math.round(Number(current) / total * 10000) / 100 : null;
+      const observed = percents[0] ? percents[0].value : null;
+      const pct = chosen && chosen.ratioMatch
+        ? ((percents.find((p) => p.value === derived) || {}).value ?? observed)
+        : (partial ? partial.pct : observed);
+      const verified = Boolean(level && total && chosen && chosen.ratioMatch && chosen.support >= 1 && pct === derived && !partial);
+      const diagnostics = pdTotalDiagnostics(list.total);
+      const result = {
+        level, pct, current, total: total || null,
+        support: chosen ? chosen.support : 0,
+        ocrTotalObserved: diagnostics[0] ? diagnostics[0].value : null,
+        pctDerived: derived,
+        reviewRequired: Boolean(partial),
+        verified,
+        raw: { ...list, percentCandidates: percents, currentCandidates: pool, partial },
+        sdk: paddleSdkName
+      };
+      window.RWSExpOcr.lastResult = result;
+      return result;
+    } finally {
+      if (img.close) img.close();
+    }
+  }
+
+  // 所有辨識工作排隊執行，避免同時佔用模型
+  function paddleRecognizeQueued(source, progress) {
+    const task = paddleQueue.catch(() => {}).then(() => paddleRecognize(source, progress));
+    paddleQueue = task.catch(() => {});
+    return task;
+  }
+
+  window.RWSExpOcr = {
+    recognize: paddleRecognizeQueued,
+    lastResult: null,
+    parse: { readLevel: pdReadLevel, readPercents: pdReadPercents, readCurrents: pdReadCurrents, partialPct: pdPartialPct }
+  };
+
+  // ============================================================
+  // 起點 / 終點抓拍：辨識流程與手動輸入備援面板
+  // ============================================================
+  function removeFallbackPanel(slot) {
+    const old = document.getElementById(`shotFallback${slot}`);
+    if (old) old.remove();
+  }
+
+  function showFallbackPanel(slot, source, message) {
+    removeFallbackPanel(slot);
+    const status = document.getElementById(`shotStatus${slot}`);
+    if (!status) return;
+    const host = status.closest(".hint-bar") || status;
+    const panel = document.createElement("section");
+    panel.id = `shotFallback${slot}`;
+    panel.style.cssText = "margin-top:10px;border:1px solid #667e9e;border-radius:10px;padding:12px;background:#102039;color:#e5efff;display:grid;gap:9px;font-size:12px";
+    const msg = document.createElement("strong");
+    msg.textContent = message;
+    panel.appendChild(msg);
+    try {
+      const w = source.naturalWidth || source.videoWidth || source.width;
+      const h = source.naturalHeight || source.videoHeight || source.height;
+      if (w && h) {
+        const sx = Math.floor(w * 0.34);
+        const sw = Math.min(w - sx, Math.ceil(w * 0.44));
+        const sy = Math.max(0, h - 72);
+        const sh = Math.min(h - sy, 66);
+        const c = document.createElement("canvas");
+        c.width = 900;
+        c.height = Math.max(60, Math.round(900 * sh / sw));
+        c.style.cssText = "width:100%;height:auto;background:#101827;border:1px solid #506386;border-radius:5px;image-rendering:pixelated";
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        panel.appendChild(c);
+      }
+    } catch (_) {}
+    host.insertAdjacentElement("afterend", panel);
+  }
+
+  function fillSlotFromResult(slot, r) {
+    const lvInput = document.getElementById(`level${slot}`);
+    const pctInput = document.getElementById(`expPct${slot}`);
+    const expInput = document.getElementById(`exp${slot}`);
+    if (lvInput) lvInput.value = String(r.level);
+    if (pctInput) pctInput.value = Number(r.pct).toFixed(2);
+    if (expInput) expInput.value = String(r.current);
+  }
+
+  async function runSlotOcr(slot, source) {
+    const token = ++slotToken[slot];
+    const stale = () => slotToken[slot] !== token;
+    removeFallbackPanel(slot);
+    setShotStatus(slot, "正在辨識等級 (Lv) 與經驗值 (EXP)...", "working");
+    try {
+      const r = await paddleRecognizeQueued(source, (msg) => {
+        if (!stale()) setShotStatus(slot, `PaddleOCR · ${msg}`, "working");
+      });
+      if (stale()) return;
+      if (r.verified) {
+        fillSlotFromResult(slot, r);
+        setShotStatus(
+          slot,
+          `辨識完成 · Lv.${r.level} / EXP ${Number(r.current).toLocaleString()} (${Number(r.pct).toFixed(2)}%) · 交叉驗證一致`,
+          "success"
+        );
+      } else {
+        showFallbackPanel(
+          slot,
+          source,
+          r.reviewRequired
+            ? "辨識到部分數字但無法完全確認。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。"
+            : "無法通過交叉驗證，未自動填入。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。"
+        );
+        setShotStatus(slot, "PaddleOCR · 數值未通過驗證，請手動輸入（或按「重新辨識」）。", "warn");
+      }
+    } catch (err) {
+      if (stale()) return;
+      if (err && err.code === "PADDLE_LOAD") {
+        // PaddleOCR 載入失敗時，退回舊版 Tesseract 當備援（結果未經交叉驗證）
+        try {
+          setShotStatus(slot, "PaddleOCR 無法載入，改用備援辨識…", "working");
+          const res = await runKoreanHudOcrOnSource(source, slot);
+          if (stale()) return;
+          setShotStatus(
+            slot,
+            `備援辨識（未經驗證，請務必核對）· Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`,
+            "warn"
+          );
+        } catch (err2) {
+          if (stale()) return;
+          showFallbackPanel(slot, source, "自動辨識失敗。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。");
+          setShotStatus(slot, `PaddleOCR 無法載入（${err.message}）；備援辨識也失敗：${(err2 && err2.message) || "未知錯誤"}`, "error");
+        }
+      } else {
+        showFallbackPanel(slot, source, "自動辨識失敗。請對照下方放大的 EXP 列，於欄位手動輸入等級與經驗。");
+        setShotStatus(slot, (err && err.message) || "辨識失敗，請手動輸入。", "error");
+      }
+    }
+  }
+
+  function queueSlotOcr(slot, source) {
+    ocrQueue = ocrQueue.then(() => runSlotOcr(slot, source)).catch(() => {});
+    return ocrQueue;
+  }
+
   async function captureWindowOnceToSlot(slot) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       setShotStatus(slot, "目前瀏覽器不支援視窗擷取。", "warn");
@@ -11371,16 +11805,7 @@ window.SKILL_ICONS_DATA = {};
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
 
-      setShotStatus(slot, "正在辨識等級 (Lv) 與經驗值 (EXP)...", "working");
-
-      ocrQueue = ocrQueue.then(async () => {
-        try {
-          const res = await runKoreanHudOcrOnSource(snapCanvas, slot);
-          setShotStatus(slot, `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
-        } catch (err) {
-          setShotStatus(slot, err && err.message ? err.message : "辨識失敗，請手動輸入。", "error");
-        }
-      });
+      queueSlotOcr(slot, snapCanvas);
     } catch (_) {
       if (stream) stream.getTracks().forEach((t) => t.stop());
       setShotStatus(slot, "已取消視窗選擇。", "warn");
@@ -11388,6 +11813,8 @@ window.SKILL_ICONS_DATA = {};
   }
 
   function clearSnapshotSlot(slot) {
+    slotToken[slot] += 1;
+    removeFallbackPanel(slot);
     snapState[slot].dataUrl = "";
     const wrap = document.getElementById(`shotPreviewWrap${slot}`);
     const img = document.getElementById(`shotPreview${slot}`);
@@ -11403,6 +11830,9 @@ window.SKILL_ICONS_DATA = {};
       const elA = document.getElementById(`${prefix}A`);
       if (elB && elA) elA.value = elB.value;
     });
+
+    slotToken.A += 1;
+    removeFallbackPanel("A");
 
     const wrapA = document.getElementById("shotPreviewWrapA");
     const imgA = document.getElementById("shotPreviewA");
@@ -11451,8 +11881,6 @@ window.SKILL_ICONS_DATA = {};
   function setupSnapshotButtons() {
     const capBtnA = document.getElementById("capWinBtnA");
     const capBtnB = document.getElementById("capWinBtnB");
-    const reOcrBtnA = document.getElementById("reOcrBtnA");
-    const reOcrBtnB = document.getElementById("reOcrBtnB");
     const clearBtnA = document.getElementById("shotClearA");
     const clearBtnB = document.getElementById("shotClearB");
     const copyBToABtn = document.getElementById("copyBToABtn");
@@ -11463,43 +11891,18 @@ window.SKILL_ICONS_DATA = {};
     if (clearBtnB) clearBtnB.addEventListener("click", () => clearSnapshotSlot("B"));
     if (copyBToABtn) copyBToABtn.addEventListener("click", copySlotBToA);
 
-    if (reOcrBtnA) {
-      reOcrBtnA.addEventListener("click", () => {
-        const img = document.getElementById("shotPreviewA");
+    ["A", "B"].forEach((slot) => {
+      const btn = document.getElementById(`reOcrBtn${slot}`);
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const img = document.getElementById(`shotPreview${slot}`);
         if (!img || !img.src) {
-          setShotStatus("A", "尚未抓拍起點 A 視窗。", "warn");
+          setShotStatus(slot, slot === "A" ? "尚未抓拍起點 A 視窗。" : "尚未抓拍終點 B 視窗。", "warn");
           return;
         }
-        setShotStatus("A", "正在重新辨識等級 (Lv) 與經驗值 (EXP)...", "working");
-        ocrQueue = ocrQueue.then(async () => {
-          try {
-            const res = await runKoreanHudOcrOnSource(img, "A");
-            setShotStatus("A", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
-          } catch (err) {
-            setShotStatus("A", err && err.message ? err.message : "辨識失敗。", "error");
-          }
-        });
+        queueSlotOcr(slot, img);
       });
-    }
-
-    if (reOcrBtnB) {
-      reOcrBtnB.addEventListener("click", () => {
-        const img = document.getElementById("shotPreviewB");
-        if (!img || !img.src) {
-          setShotStatus("B", "尚未抓拍終點 B 視窗。", "warn");
-          return;
-        }
-        setShotStatus("B", "正在重新辨識等級 (Lv) 與經驗值 (EXP)...", "working");
-        ocrQueue = ocrQueue.then(async () => {
-          try {
-            const res = await runKoreanHudOcrOnSource(img, "B");
-            setShotStatus("B", `辨識完成 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
-          } catch (err) {
-            setShotStatus("B", err && err.message ? err.message : "辨識失敗。", "error");
-          }
-        });
-      });
-    }
+    });
   }
 
   function resolveSlotExp(slot) {
@@ -11706,7 +12109,10 @@ window.SKILL_ICONS_DATA = {};
     renderRebirthRecommendations(rbStartDate, nowDate, currentLv, currentExp, expPerMin, rpBonusPct, searchMaxLv);
   }
 
-  // === 即時視窗擷取（使用韓版 Lv / EXP OCR） ===
+  // ============================================================
+  // 即時視窗擷取：每隔 N 秒辨識一次，只接受「通過交叉驗證」的讀值，
+  // 並一律與「第一次通過驗證的起點」比對計算效率（不是連續跳動偵測）。
+  // ============================================================
   function syncCapLevelInfo() {
     const lvInput = document.getElementById("capLevel");
     const disp = document.getElementById("capNextExpDisp");
@@ -11722,12 +12128,26 @@ window.SKILL_ICONS_DATA = {};
     return 0;
   }
 
+  function renderLiveStats(reading, elapsedSec, expMin) {
+    const lvInput = document.getElementById("capLevel");
+    if (lvInput && reading) lvInput.value = String(reading.lv);
+    syncCapLevelInfo();
+    const pctEl = document.getElementById("capPercent");
+    const elEl = document.getElementById("capElapsed");
+    const minEl = document.getElementById("capExpMin");
+    const fillEl = document.getElementById("capBarFill");
+    const pct = reading ? reading.pct : 0;
+    if (pctEl) pctEl.textContent = `${pct.toFixed(2)}%`;
+    if (elEl) elEl.textContent = formatHms(elapsedSec);
+    if (minEl) minEl.textContent = formatCompactUnit(expMin);
+    if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(2)}%`;
+  }
+
   function resetCaptureCalc() {
-    capState.startTime = 0;
-    capState.baseExp = null;
-    capState.lastExp = null;
-    capState.lastLv = null;
-    capState.lastSyncUiTime = 0;
+    capState.base = null;
+    capState.last = null;
+    capState.pending = null;
+    capState.rejectCount = 0;
     const pctEl = document.getElementById("capPercent");
     const elEl = document.getElementById("capElapsed");
     const minEl = document.getElementById("capExpMin");
@@ -11736,75 +12156,118 @@ window.SKILL_ICONS_DATA = {};
     if (elEl) elEl.textContent = "00:00:00";
     if (minEl) minEl.textContent = "0";
     if (fillEl) fillEl.style.width = "0%";
-    if (capState.timer) {
-      clearInterval(capState.timer);
-      capState.timer = null;
+  }
+
+  function handleLiveReading(rd) {
+    const prev = capState.last;
+    if (!capState.base || !prev) {
+      capState.base = rd;
+      capState.last = rd;
+      capState.pending = null;
+      renderLiveStats(rd, 0, 0);
+      setCapStatus(
+        `已記錄起點 · Lv.${rd.lv} / EXP ${rd.exp.toLocaleString()} (${rd.pct.toFixed(2)}%)，之後每 ${capState.intervalSec} 秒與起點比對一次`,
+        "success"
+      );
+      return;
+    }
+
+    // 經驗或等級比上次還低、或等級暴增：先視為異常，連續兩次一致才採信（例如死亡掉經驗、轉生）
+    const backward = rd.lv < prev.lv || (rd.lv === prev.lv && rd.exp < prev.exp);
+    const bigJump = rd.lv - prev.lv > 3;
+    if (backward || bigJump) {
+      const p = capState.pending;
+      if (p && p.lv === rd.lv && rd.exp >= p.exp) {
+        capState.base = rd;
+        capState.last = rd;
+        capState.pending = null;
+        renderLiveStats(rd, 0, 0);
+        setCapStatus("偵測到等級／經驗下降（可能死亡或轉生），已以最新讀值重設起點。", "warn");
+      } else {
+        capState.pending = rd;
+        setCapStatus("讀值低於上次（異常），等待下一次辨識確認…", "warn");
+      }
+      return;
+    }
+
+    capState.pending = null;
+    capState.last = rd;
+
+    const gained = computeGainedExpResetPerLevel(capState.base.lv, capState.base.exp, rd.lv, rd.exp);
+    const elapsedSec = (rd.t - capState.base.t) / 1000;
+    if (!Number.isFinite(gained) || gained < 0 || elapsedSec <= 0) {
+      setCapStatus("無法計算經驗增量，請按「重置起點」。", "warn");
+      return;
+    }
+    const expMin = gained / elapsedSec * 60;
+    renderLiveStats(rd, elapsedSec, expMin);
+    setCapStatus(
+      `已驗證 · Lv.${rd.lv} / EXP ${rd.exp.toLocaleString()} (${rd.pct.toFixed(2)}%) · 累計 +${formatCompactUnit(gained)}`,
+      "success"
+    );
+
+    // 與起點相隔至少 10 秒才套用到下方效益 / 升等 / 轉生推薦，避免剛開始數值亂跳
+    if (elapsedSec >= 10) {
+      setError("");
+      applyComputedOutputs({
+        elapsedMinutes: elapsedSec / 60,
+        expGain: gained,
+        currentLv: rd.lv,
+        currentExp: rd.exp,
+        startDate: new Date(capState.base.t),
+        nowDate: new Date(rd.t)
+      });
     }
   }
 
-  async function pollKoreanCaptureTick() {
-    if (capState.ocrBusy || !capState.stream) return;
+  function scheduleLiveTick(sec) {
+    if (!capState.stream) return;
+    if (capState.timer) clearTimeout(capState.timer);
+    const wait = (sec === undefined ? capState.intervalSec : sec) * 1000;
+    capState.timer = setTimeout(liveTick, wait);
+  }
+
+  async function liveTick() {
+    capState.timer = null;
+    if (!capState.stream || capState.busy) return;
+    const session = capState.session;
     const video = document.getElementById("capVideo");
-    if (!video || !video.videoWidth || !video.videoHeight) return;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      scheduleLiveTick(1);
+      return;
+    }
 
-    capState.ocrBusy = true;
+    capState.busy = true;
+    let bmp = null;
     try {
-      const res = await runKoreanHudOcrOnSource(video, null);
-      const lvInput = document.getElementById("capLevel");
-      if (lvInput) lvInput.value = String(res.lv);
-      syncCapLevelInfo();
+      const grabTime = Date.now();
+      bmp = await createImageBitmap(video);
+      const r = await paddleRecognizeQueued(bmp, (msg) => {
+        if (capState.stream && capState.session === session) setCapStatus(`PaddleOCR · ${msg}`, "working");
+      });
+      if (!capState.stream || capState.session !== session) return;
 
-      if (!capState.startTime) capState.startTime = performance.now();
-      if (capState.baseExp === null || capState.lastLv !== res.lv) {
-        capState.baseExp = res.current;
-        capState.lastLv = res.lv;
-      }
-      capState.lastExp = res.current;
-
-      const nowPerf = performance.now();
-      const elapsedSec = Math.max(0.2, (nowPerf - capState.startTime) / 1000);
-      const gainedExp = Math.max(0, res.current - capState.baseExp);
-      const expMin = (gainedExp / elapsedSec) * 60;
-
-      const pctEl = document.getElementById("capPercent");
-      const elEl = document.getElementById("capElapsed");
-      const minEl = document.getElementById("capExpMin");
-      const fillEl = document.getElementById("capBarFill");
-      if (pctEl) pctEl.textContent = `${res.pct.toFixed(2)}%`;
-      if (elEl) elEl.textContent = formatHms(elapsedSec);
-      if (minEl) minEl.textContent = formatCompactUnit(expMin);
-      if (fillEl) fillEl.style.width = `${res.pct.toFixed(2)}%`;
-
-      setCapStatus(`辨識中 · Lv.${res.lv} / EXP ${res.current.toLocaleString()} (${res.pct.toFixed(2)}%)`, "success");
-
-      if (elapsedSec >= 0.5 && (nowPerf - capState.lastSyncUiTime) >= 1000) {
-        capState.lastSyncUiTime = nowPerf;
-        const nowDate = new Date();
-        const startDate = new Date(nowDate.getTime() - elapsedSec * 1000);
-        setError("");
-        applyComputedOutputs({
-          elapsedMinutes: elapsedSec / 60,
-          expGain: gainedExp,
-          currentLv: res.lv,
-          currentExp: res.current,
-          startDate,
-          nowDate
-        });
+      // 即時模式比抓拍更嚴格：目前 EXP 必須在至少 2 個裁切區域被讀到
+      if (!r.verified || r.support < 2) {
+        capState.rejectCount += 1;
+        setCapStatus(`本次未通過交叉驗證，已忽略（連續 ${capState.rejectCount} 次），沿用上次數值。`, "warn");
+      } else {
+        capState.rejectCount = 0;
+        handleLiveReading({ lv: r.level, exp: Number(r.current), pct: Number(r.pct), t: grabTime });
       }
     } catch (err) {
-      setCapStatus(err && err.message ? err.message : "辨識中...", "warn");
+      if (capState.stream && capState.session === session) {
+        if (err && err.code === "PADDLE_LOAD") {
+          setCapStatus(`PaddleOCR 無法載入：${err.message}`, "error");
+        } else {
+          setCapStatus((err && err.message) || "辨識失敗，稍後重試。", "warn");
+        }
+      }
     } finally {
-      capState.ocrBusy = false;
+      if (bmp && bmp.close) bmp.close();
+      capState.busy = false;
+      if (capState.session === session) scheduleLiveTick();
     }
-  }
-
-  function startCaptureDetect() {
-    capState.startTime = performance.now();
-    if (capState.timer) clearInterval(capState.timer);
-    capState.timer = setInterval(() => {
-      pollKoreanCaptureTick();
-    }, 1500);
-    pollKoreanCaptureTick();
   }
 
   function stopWindowCapture() {
@@ -11812,16 +12275,12 @@ window.SKILL_ICONS_DATA = {};
       capState.stream.getTracks().forEach((t) => t.stop());
       capState.stream = null;
     }
+    capState.session += 1;
     cancelAnimationFrame(capState.raf);
     if (capState.timer) {
-      clearInterval(capState.timer);
+      clearTimeout(capState.timer);
       capState.timer = null;
     }
-    capState.startTime = 0;
-    capState.baseExp = null;
-    capState.lastExp = null;
-    capState.lastLv = null;
-    capState.ocrBusy = false;
 
     const startBtn = document.getElementById("capStartBtn");
     const stopBtn = document.getElementById("capStopBtn");
@@ -11829,7 +12288,7 @@ window.SKILL_ICONS_DATA = {};
     if (startBtn) startBtn.disabled = false;
     if (stopBtn) stopBtn.disabled = true;
     if (recalcBtn) recalcBtn.disabled = true;
-    setCapStatus("已停止視窗擷取。", "");
+    setCapStatus("已停止視窗擷取（已保留最後一次驗證通過的數據，可按「立即計算」）。", "");
   }
 
   function setupWindowCapture() {
@@ -11842,14 +12301,46 @@ window.SKILL_ICONS_DATA = {};
 
     if (!startBtn || !canvas || !video) return;
 
+    // 更新舊版標籤文字
+    const tagAlt = document.querySelector("#exp-subpanel-capture .tag-pill.alt");
+    if (tagAlt) tagAlt.textContent = "PaddleOCR · 定時比對起點";
+    const tagPreview = document.querySelector("#exp-subpanel-capture .card-head .tag-pill:not(.alt)");
+    if (tagPreview) tagPreview.textContent = "即時預覽";
+
+    // 辨識間隔選單（動態加入，存於瀏覽器）
+    let savedInterval = 5;
+    try {
+      const raw = Number(localStorage.getItem(CAP_INTERVAL_KEY));
+      if ([5, 10, 15, 30].includes(raw)) savedInterval = raw;
+    } catch (_) {}
+    capState.intervalSec = savedInterval;
+    const toolbar = startBtn.closest(".toolbar");
+    if (toolbar && !document.getElementById("capIntervalSel")) {
+      const wrap = document.createElement("label");
+      wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)";
+      wrap.innerHTML = '辨識間隔 <select id="capIntervalSel" style="padding:6px 8px;border-radius:8px"><option value="5">5 秒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="30">30 秒</option></select>';
+      toolbar.appendChild(wrap);
+      const sel = wrap.querySelector("select");
+      sel.value = String(savedInterval);
+      sel.addEventListener("change", () => {
+        capState.intervalSec = Number(sel.value) || 5;
+        try {
+          localStorage.setItem(CAP_INTERVAL_KEY, String(capState.intervalSec));
+        } catch (_) {}
+        if (capState.stream && !capState.busy) scheduleLiveTick();
+      });
+    }
+
     function drawLoop() {
       if (!capState.stream) return;
       if (!video.videoWidth || !video.videoHeight) {
         capState.raf = requestAnimationFrame(drawLoop);
         return;
       }
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       capState.raf = requestAnimationFrame(drawLoop);
@@ -11866,11 +12357,13 @@ window.SKILL_ICONS_DATA = {};
       }
       try {
         setCapStatus("請選擇遊戲／模擬器視窗...", "working");
-        capState.stream = await navigator.mediaDevices.getDisplayMedia({
+        const stream = await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: { ideal: 10, max: 30 } },
           audio: false
         });
-        video.srcObject = capState.stream;
+        capState.session += 1;
+        capState.stream = stream;
+        video.srcObject = stream;
         await video.play();
 
         if (stopBtn) stopBtn.disabled = false;
@@ -11879,8 +12372,9 @@ window.SKILL_ICONS_DATA = {};
 
         resetCaptureCalc();
         drawLoop();
-        startCaptureDetect();
-        capState.stream.getVideoTracks()[0].addEventListener("ended", stopWindowCapture);
+        setCapStatus("已開始擷取，正在進行第一次辨識（首次需下載模型，請稍候）...", "working");
+        liveTick();
+        stream.getVideoTracks()[0].addEventListener("ended", stopWindowCapture);
       } catch (_) {
         setCapStatus("已取消視窗選擇。", "warn");
       }
@@ -11888,14 +12382,14 @@ window.SKILL_ICONS_DATA = {};
 
     if (recalcBtn) {
       recalcBtn.addEventListener("click", () => {
-        capState.baseExp = capState.lastExp;
-        capState.startTime = performance.now();
-        capState.lastSyncUiTime = 0;
-        const elEl = document.getElementById("capElapsed");
-        const minEl = document.getElementById("capExpMin");
-        if (elEl) elEl.textContent = "00:00:00";
-        if (minEl) minEl.textContent = "0";
-        setCapStatus("已重置起點。", "success");
+        if (!capState.last) {
+          setCapStatus("尚無通過驗證的讀值，請稍候第一次辨識完成。", "warn");
+          return;
+        }
+        capState.base = capState.last;
+        capState.pending = null;
+        renderLiveStats(capState.last, 0, 0);
+        setCapStatus(`已重置起點 · Lv.${capState.last.lv} / EXP ${capState.last.exp.toLocaleString()}`, "success");
       });
     }
 
@@ -11992,28 +12486,32 @@ window.SKILL_ICONS_DATA = {};
   function calculateAll() {
     if (activeExpSubtab === "capture") {
       setError("");
-      const lv = Math.floor(Number(document.getElementById("capLevel")?.value || 0));
-      const totalExp = getTotalExpForLevel(lv);
-      if (!totalExp || !Number.isFinite(lv) || lv < 200 || lv > 350) {
-        setError("請先在即時視窗擷取取得或輸入有效等級（Lv. 200 ~ 350）。");
+      if (!capState.base || !capState.last) {
+        setError("請先開始即時視窗擷取，並等待至少一次通過驗證的辨識結果。");
         return;
       }
-      if (capState.lastExp === null || capState.baseExp === null) {
-        setError("請先開始即時視窗擷取並等待辨識經驗。");
+      const lv = capState.last.lv;
+      if (!getTotalExpForLevel(lv) || lv < 200 || lv > 350) {
+        setError("目前辨識到的等級不在 Lv. 200 ~ 350 範圍內。");
         return;
       }
-      const elapsedSec = Math.max(0.2, (performance.now() - capState.startTime) / 1000);
-      const gainedExp = Math.max(0, capState.lastExp - capState.baseExp);
-      const nowDate = new Date();
-      const startDate = new Date(nowDate.getTime() - elapsedSec * 1000);
-
+      const elapsedSec = (capState.last.t - capState.base.t) / 1000;
+      if (elapsedSec < 1) {
+        setError("起點與最新讀值時間太近，請稍候下一次辨識後再計算。");
+        return;
+      }
+      const gained = computeGainedExpResetPerLevel(capState.base.lv, capState.base.exp, capState.last.lv, capState.last.exp);
+      if (!Number.isFinite(gained) || gained < 0) {
+        setError("無法計算 EXP 增量，請按「重置起點」後重試。");
+        return;
+      }
       applyComputedOutputs({
         elapsedMinutes: elapsedSec / 60,
-        expGain: gainedExp,
-        currentLv: lv,
-        currentExp: capState.lastExp,
-        startDate,
-        nowDate
+        expGain: gained,
+        currentLv: capState.last.lv,
+        currentExp: capState.last.exp,
+        startDate: new Date(capState.base.t),
+        nowDate: new Date(capState.last.t)
       });
       return;
     }
