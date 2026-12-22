@@ -1861,7 +1861,7 @@ td:first-child {
           target="_blank"
           rel="noopener noreferrer"
         >前往部分功能原作者 뭐래 網站（RansWorldMap）↗</a>
-        <span>目前等級數據收錄 <b>Lv. 200 ~ 350</b>（每級經驗條從 0 起算），實際數值與移動路線請以遊戲內為準。</span>
+        <span>目前等級數據收錄 <b>Lv. 1 ~ 350</b>（每級經驗條從 0 起算），實際數值與移動路線請以遊戲內為準。</span>
       </div>
     </section>
 
@@ -1916,8 +1916,8 @@ td:first-child {
                   <input id="timeA" class="dt-input" type="text" placeholder="YYYY-MM-DD HH:MM:SS">
                 </div>
                 <div class="field">
-                  <label for="levelA">起點等級 (Lv. 200~350)</label>
-                  <input id="levelA" type="number" min="200" max="350" placeholder="例：248">
+                  <label for="levelA">起點等級 (Lv. 1~350)</label>
+                  <input id="levelA" type="number" min="1" max="350" placeholder="例：248">
                 </div>
                 <div class="field">
                   <label for="expPctA">起點經驗進度 (%)</label>
@@ -1953,8 +1953,8 @@ td:first-child {
                   <input id="timeB" class="dt-input" type="text" placeholder="YYYY-MM-DD HH:MM:SS">
                 </div>
                 <div class="field">
-                  <label for="levelB">終點等級 (Lv. 200~350)</label>
-                  <input id="levelB" type="number" min="200" max="350" placeholder="例：248">
+                  <label for="levelB">終點等級 (Lv. 1~350)</label>
+                  <input id="levelB" type="number" min="1" max="350" placeholder="例：248">
                 </div>
                 <div class="field">
                   <label for="expPctB">終點經驗進度 (%)</label>
@@ -1979,8 +1979,8 @@ td:first-child {
               </div>
               <div class="fields">
                 <div class="field">
-                  <label for="capLevel">目前等級 (Lv. 200~350)</label>
-                  <input id="capLevel" type="number" min="200" max="350" placeholder="未填可自動辨識或手填">
+                  <label for="capLevel">目前等級 (Lv. 1~350)</label>
+                  <input id="capLevel" type="number" min="1" max="350" placeholder="未填可自動辨識或手填">
                 </div>
                 <div class="field">
                   <label for="capNextExpDisp">升級所需總經驗（自動帶入）</label>
@@ -2039,7 +2039,7 @@ td:first-child {
             </div>
             <div class="field">
               <label for="searchMaxLv">轉生推薦搜尋最高 Lv（最高 350）</label>
-              <input id="searchMaxLv" type="number" min="200" max="350" value="350">
+              <input id="searchMaxLv" type="number" min="1" max="350" value="350">
             </div>
             <div class="field">
               <label for="runCalcBtn" class="sr-only">計算按鈕</label>
@@ -9777,11 +9777,1006 @@ window.SKILL_ICONS_DATA = {};
   ]
 },
       levelTable: {
-  "version": "1.1.0",
-  "minSupportedLevel": 200,
+  "version": "1.2.0",
+  "minSupportedLevel": 1,
   "maxSupportedLevel": 350,
   "expResetPerLevel": true,
   "levels": [
+    {
+      "level": 1,
+      "nextExp": 15,
+      "rebirthRp": null
+    },
+    {
+      "level": 2,
+      "nextExp": 34,
+      "rebirthRp": null
+    },
+    {
+      "level": 3,
+      "nextExp": 57,
+      "rebirthRp": null
+    },
+    {
+      "level": 4,
+      "nextExp": 92,
+      "rebirthRp": null
+    },
+    {
+      "level": 5,
+      "nextExp": 135,
+      "rebirthRp": null
+    },
+    {
+      "level": 6,
+      "nextExp": 372,
+      "rebirthRp": null
+    },
+    {
+      "level": 7,
+      "nextExp": 560,
+      "rebirthRp": null
+    },
+    {
+      "level": 8,
+      "nextExp": 840,
+      "rebirthRp": null
+    },
+    {
+      "level": 9,
+      "nextExp": 1242,
+      "rebirthRp": null
+    },
+    {
+      "level": 10,
+      "nextExp": 1716,
+      "rebirthRp": null
+    },
+    {
+      "level": 11,
+      "nextExp": 2360,
+      "rebirthRp": null
+    },
+    {
+      "level": 12,
+      "nextExp": 3216,
+      "rebirthRp": null
+    },
+    {
+      "level": 13,
+      "nextExp": 4200,
+      "rebirthRp": null
+    },
+    {
+      "level": 14,
+      "nextExp": 5460,
+      "rebirthRp": null
+    },
+    {
+      "level": 15,
+      "nextExp": 7050,
+      "rebirthRp": null
+    },
+    {
+      "level": 16,
+      "nextExp": 8840,
+      "rebirthRp": null
+    },
+    {
+      "level": 17,
+      "nextExp": 11040,
+      "rebirthRp": null
+    },
+    {
+      "level": 18,
+      "nextExp": 13716,
+      "rebirthRp": null
+    },
+    {
+      "level": 19,
+      "nextExp": 16680,
+      "rebirthRp": null
+    },
+    {
+      "level": 20,
+      "nextExp": 20216,
+      "rebirthRp": null
+    },
+    {
+      "level": 21,
+      "nextExp": 24402,
+      "rebirthRp": null
+    },
+    {
+      "level": 22,
+      "nextExp": 28980,
+      "rebirthRp": null
+    },
+    {
+      "level": 23,
+      "nextExp": 34320,
+      "rebirthRp": null
+    },
+    {
+      "level": 24,
+      "nextExp": 40512,
+      "rebirthRp": null
+    },
+    {
+      "level": 25,
+      "nextExp": 47216,
+      "rebirthRp": null
+    },
+    {
+      "level": 26,
+      "nextExp": 54900,
+      "rebirthRp": null
+    },
+    {
+      "level": 27,
+      "nextExp": 63666,
+      "rebirthRp": null
+    },
+    {
+      "level": 28,
+      "nextExp": 73080,
+      "rebirthRp": null
+    },
+    {
+      "level": 29,
+      "nextExp": 83720,
+      "rebirthRp": null
+    },
+    {
+      "level": 30,
+      "nextExp": 95700,
+      "rebirthRp": 66
+    },
+    {
+      "level": 31,
+      "nextExp": 108480,
+      "rebirthRp": 72
+    },
+    {
+      "level": 32,
+      "nextExp": 122760,
+      "rebirthRp": 78
+    },
+    {
+      "level": 33,
+      "nextExp": 138666,
+      "rebirthRp": 84
+    },
+    {
+      "level": 34,
+      "nextExp": 155540,
+      "rebirthRp": 90
+    },
+    {
+      "level": 35,
+      "nextExp": 174216,
+      "rebirthRp": 96
+    },
+    {
+      "level": 36,
+      "nextExp": 194832,
+      "rebirthRp": 102
+    },
+    {
+      "level": 37,
+      "nextExp": 216600,
+      "rebirthRp": 108
+    },
+    {
+      "level": 38,
+      "nextExp": 240500,
+      "rebirthRp": 114
+    },
+    {
+      "level": 39,
+      "nextExp": 266682,
+      "rebirthRp": 120
+    },
+    {
+      "level": 40,
+      "nextExp": 294216,
+      "rebirthRp": 132
+    },
+    {
+      "level": 41,
+      "nextExp": 324240,
+      "rebirthRp": 144
+    },
+    {
+      "level": 42,
+      "nextExp": 356916,
+      "rebirthRp": 156
+    },
+    {
+      "level": 43,
+      "nextExp": 391160,
+      "rebirthRp": 168
+    },
+    {
+      "level": 44,
+      "nextExp": 428280,
+      "rebirthRp": 180
+    },
+    {
+      "level": 45,
+      "nextExp": 468450,
+      "rebirthRp": 192
+    },
+    {
+      "level": 46,
+      "nextExp": 510420,
+      "rebirthRp": 204
+    },
+    {
+      "level": 47,
+      "nextExp": 555680,
+      "rebirthRp": 216
+    },
+    {
+      "level": 48,
+      "nextExp": 604416,
+      "rebirthRp": 228
+    },
+    {
+      "level": 49,
+      "nextExp": 655200,
+      "rebirthRp": 240
+    },
+    {
+      "level": 50,
+      "nextExp": 709716,
+      "rebirthRp": 264
+    },
+    {
+      "level": 51,
+      "nextExp": 748608,
+      "rebirthRp": 288
+    },
+    {
+      "level": 52,
+      "nextExp": 789631,
+      "rebirthRp": 312
+    },
+    {
+      "level": 53,
+      "nextExp": 832902,
+      "rebirthRp": 336
+    },
+    {
+      "level": 54,
+      "nextExp": 878545,
+      "rebirthRp": 360
+    },
+    {
+      "level": 55,
+      "nextExp": 926689,
+      "rebirthRp": 384
+    },
+    {
+      "level": 56,
+      "nextExp": 977471,
+      "rebirthRp": 408
+    },
+    {
+      "level": 57,
+      "nextExp": 1031036,
+      "rebirthRp": 432
+    },
+    {
+      "level": 58,
+      "nextExp": 1087536,
+      "rebirthRp": 456
+    },
+    {
+      "level": 59,
+      "nextExp": 1147132,
+      "rebirthRp": 480
+    },
+    {
+      "level": 60,
+      "nextExp": 1209994,
+      "rebirthRp": 528
+    },
+    {
+      "level": 61,
+      "nextExp": 1276301,
+      "rebirthRp": 576
+    },
+    {
+      "level": 62,
+      "nextExp": 1346242,
+      "rebirthRp": 624
+    },
+    {
+      "level": 63,
+      "nextExp": 1420016,
+      "rebirthRp": 672
+    },
+    {
+      "level": 64,
+      "nextExp": 1497832,
+      "rebirthRp": 720
+    },
+    {
+      "level": 65,
+      "nextExp": 1579913,
+      "rebirthRp": 768
+    },
+    {
+      "level": 66,
+      "nextExp": 1666492,
+      "rebirthRp": 816
+    },
+    {
+      "level": 67,
+      "nextExp": 1757815,
+      "rebirthRp": 864
+    },
+    {
+      "level": 68,
+      "nextExp": 1854143,
+      "rebirthRp": 912
+    },
+    {
+      "level": 69,
+      "nextExp": 1955750,
+      "rebirthRp": 960
+    },
+    {
+      "level": 70,
+      "nextExp": 2062925,
+      "rebirthRp": 1056
+    },
+    {
+      "level": 71,
+      "nextExp": 2175973,
+      "rebirthRp": 1152
+    },
+    {
+      "level": 72,
+      "nextExp": 2295216,
+      "rebirthRp": 1248
+    },
+    {
+      "level": 73,
+      "nextExp": 2410993,
+      "rebirthRp": 1344
+    },
+    {
+      "level": 74,
+      "nextExp": 2553663,
+      "rebirthRp": 1440
+    },
+    {
+      "level": 75,
+      "nextExp": 2693603,
+      "rebirthRp": 1536
+    },
+    {
+      "level": 76,
+      "nextExp": 2841212,
+      "rebirthRp": 1632
+    },
+    {
+      "level": 77,
+      "nextExp": 2996910,
+      "rebirthRp": 1728
+    },
+    {
+      "level": 78,
+      "nextExp": 3161140,
+      "rebirthRp": 1824
+    },
+    {
+      "level": 79,
+      "nextExp": 3334370,
+      "rebirthRp": 1920
+    },
+    {
+      "level": 80,
+      "nextExp": 3517093,
+      "rebirthRp": 2100
+    },
+    {
+      "level": 81,
+      "nextExp": 3709829,
+      "rebirthRp": 2280
+    },
+    {
+      "level": 82,
+      "nextExp": 3913127,
+      "rebirthRp": 2460
+    },
+    {
+      "level": 83,
+      "nextExp": 4127566,
+      "rebirthRp": 2640
+    },
+    {
+      "level": 84,
+      "nextExp": 4353756,
+      "rebirthRp": 2820
+    },
+    {
+      "level": 85,
+      "nextExp": 4592341,
+      "rebirthRp": 3000
+    },
+    {
+      "level": 86,
+      "nextExp": 4844001,
+      "rebirthRp": 3180
+    },
+    {
+      "level": 87,
+      "nextExp": 5109452,
+      "rebirthRp": 3360
+    },
+    {
+      "level": 88,
+      "nextExp": 5389449,
+      "rebirthRp": 3540
+    },
+    {
+      "level": 89,
+      "nextExp": 5684790,
+      "rebirthRp": 3720
+    },
+    {
+      "level": 90,
+      "nextExp": 5996316,
+      "rebirthRp": 4032
+    },
+    {
+      "level": 91,
+      "nextExp": 6324914,
+      "rebirthRp": 4344
+    },
+    {
+      "level": 92,
+      "nextExp": 6671519,
+      "rebirthRp": 4656
+    },
+    {
+      "level": 93,
+      "nextExp": 7037118,
+      "rebirthRp": 4968
+    },
+    {
+      "level": 94,
+      "nextExp": 7422752,
+      "rebirthRp": 5280
+    },
+    {
+      "level": 95,
+      "nextExp": 7829518,
+      "rebirthRp": 5592
+    },
+    {
+      "level": 96,
+      "nextExp": 8258575,
+      "rebirthRp": 5904
+    },
+    {
+      "level": 97,
+      "nextExp": 8711144,
+      "rebirthRp": 6216
+    },
+    {
+      "level": 98,
+      "nextExp": 9188514,
+      "rebirthRp": 6528
+    },
+    {
+      "level": 99,
+      "nextExp": 9692044,
+      "rebirthRp": 6840
+    },
+    {
+      "level": 100,
+      "nextExp": 10223168,
+      "rebirthRp": 7344
+    },
+    {
+      "level": 101,
+      "nextExp": 10783397,
+      "rebirthRp": 7848
+    },
+    {
+      "level": 102,
+      "nextExp": 11374327,
+      "rebirthRp": 8352
+    },
+    {
+      "level": 103,
+      "nextExp": 11997640,
+      "rebirthRp": 8856
+    },
+    {
+      "level": 104,
+      "nextExp": 12655110,
+      "rebirthRp": 9360
+    },
+    {
+      "level": 105,
+      "nextExp": 13348610,
+      "rebirthRp": 9864
+    },
+    {
+      "level": 106,
+      "nextExp": 14080113,
+      "rebirthRp": 10368
+    },
+    {
+      "level": 107,
+      "nextExp": 14851703,
+      "rebirthRp": 10872
+    },
+    {
+      "level": 108,
+      "nextExp": 15665576,
+      "rebirthRp": 11376
+    },
+    {
+      "level": 109,
+      "nextExp": 16524049,
+      "rebirthRp": 11880
+    },
+    {
+      "level": 110,
+      "nextExp": 17429566,
+      "rebirthRp": 12648
+    },
+    {
+      "level": 111,
+      "nextExp": 18384706,
+      "rebirthRp": 13416
+    },
+    {
+      "level": 112,
+      "nextExp": 19392187,
+      "rebirthRp": 14184
+    },
+    {
+      "level": 113,
+      "nextExp": 20454878,
+      "rebirthRp": 14952
+    },
+    {
+      "level": 114,
+      "nextExp": 21575805,
+      "rebirthRp": 15720
+    },
+    {
+      "level": 115,
+      "nextExp": 22758159,
+      "rebirthRp": 16488
+    },
+    {
+      "level": 116,
+      "nextExp": 24005306,
+      "rebirthRp": 17256
+    },
+    {
+      "level": 117,
+      "nextExp": 25320796,
+      "rebirthRp": 18024
+    },
+    {
+      "level": 118,
+      "nextExp": 26708375,
+      "rebirthRp": 18792
+    },
+    {
+      "level": 119,
+      "nextExp": 28171993,
+      "rebirthRp": 19560
+    },
+    {
+      "level": 120,
+      "nextExp": 29715818,
+      "rebirthRp": 20676
+    },
+    {
+      "level": 121,
+      "nextExp": 31344244,
+      "rebirthRp": 21792
+    },
+    {
+      "level": 122,
+      "nextExp": 33061908,
+      "rebirthRp": 22908
+    },
+    {
+      "level": 123,
+      "nextExp": 34873700,
+      "rebirthRp": 24024
+    },
+    {
+      "level": 124,
+      "nextExp": 36784778,
+      "rebirthRp": 25140
+    },
+    {
+      "level": 125,
+      "nextExp": 38800583,
+      "rebirthRp": 26256
+    },
+    {
+      "level": 126,
+      "nextExp": 40926854,
+      "rebirthRp": 27372
+    },
+    {
+      "level": 127,
+      "nextExp": 43169645,
+      "rebirthRp": 28488
+    },
+    {
+      "level": 128,
+      "nextExp": 45535341,
+      "rebirthRp": 29604
+    },
+    {
+      "level": 129,
+      "nextExp": 48030677,
+      "rebirthRp": 30720
+    },
+    {
+      "level": 130,
+      "nextExp": 50662758,
+      "rebirthRp": 32280
+    },
+    {
+      "level": 131,
+      "nextExp": 53439077,
+      "rebirthRp": 33840
+    },
+    {
+      "level": 132,
+      "nextExp": 56367538,
+      "rebirthRp": 35400
+    },
+    {
+      "level": 133,
+      "nextExp": 59456479,
+      "rebirthRp": 36960
+    },
+    {
+      "level": 134,
+      "nextExp": 62714694,
+      "rebirthRp": 38520
+    },
+    {
+      "level": 135,
+      "nextExp": 66151459,
+      "rebirthRp": 40080
+    },
+    {
+      "level": 136,
+      "nextExp": 69776558,
+      "rebirthRp": 41640
+    },
+    {
+      "level": 137,
+      "nextExp": 73600313,
+      "rebirthRp": 43200
+    },
+    {
+      "level": 138,
+      "nextExp": 77633610,
+      "rebirthRp": 44760
+    },
+    {
+      "level": 139,
+      "nextExp": 81887931,
+      "rebirthRp": 46320
+    },
+    {
+      "level": 140,
+      "nextExp": 86375389,
+      "rebirthRp": 48432
+    },
+    {
+      "level": 141,
+      "nextExp": 91108760,
+      "rebirthRp": 50544
+    },
+    {
+      "level": 142,
+      "nextExp": 96101520,
+      "rebirthRp": 52656
+    },
+    {
+      "level": 143,
+      "nextExp": 101367883,
+      "rebirthRp": 54768
+    },
+    {
+      "level": 144,
+      "nextExp": 106922842,
+      "rebirthRp": 56880
+    },
+    {
+      "level": 145,
+      "nextExp": 112782213,
+      "rebirthRp": 58992
+    },
+    {
+      "level": 146,
+      "nextExp": 118962678,
+      "rebirthRp": 61104
+    },
+    {
+      "level": 147,
+      "nextExp": 125481832,
+      "rebirthRp": 63216
+    },
+    {
+      "level": 148,
+      "nextExp": 132358236,
+      "rebirthRp": 65328
+    },
+    {
+      "level": 149,
+      "nextExp": 139611467,
+      "rebirthRp": 67440
+    },
+    {
+      "level": 150,
+      "nextExp": 147262175,
+      "rebirthRp": 70224
+    },
+    {
+      "level": 151,
+      "nextExp": 155332142,
+      "rebirthRp": 73008
+    },
+    {
+      "level": 152,
+      "nextExp": 163844343,
+      "rebirthRp": 75792
+    },
+    {
+      "level": 153,
+      "nextExp": 172823012,
+      "rebirthRp": 78576
+    },
+    {
+      "level": 154,
+      "nextExp": 182293713,
+      "rebirthRp": 81360
+    },
+    {
+      "level": 155,
+      "nextExp": 192283408,
+      "rebirthRp": 84144
+    },
+    {
+      "level": 156,
+      "nextExp": 202820538,
+      "rebirthRp": 86928
+    },
+    {
+      "level": 157,
+      "nextExp": 213935103,
+      "rebirthRp": 89712
+    },
+    {
+      "level": 158,
+      "nextExp": 225658746,
+      "rebirthRp": 92496
+    },
+    {
+      "level": 159,
+      "nextExp": 238024845,
+      "rebirthRp": 95280
+    },
+    {
+      "level": 160,
+      "nextExp": 251068606,
+      "rebirthRp": 98868
+    },
+    {
+      "level": 161,
+      "nextExp": 264827165,
+      "rebirthRp": 102456
+    },
+    {
+      "level": 162,
+      "nextExp": 279339693,
+      "rebirthRp": 106044
+    },
+    {
+      "level": 163,
+      "nextExp": 294647508,
+      "rebirthRp": 109632
+    },
+    {
+      "level": 164,
+      "nextExp": 310794191,
+      "rebirthRp": 113220
+    },
+    {
+      "level": 165,
+      "nextExp": 327825712,
+      "rebirthRp": 116808
+    },
+    {
+      "level": 166,
+      "nextExp": 345790561,
+      "rebirthRp": 120396
+    },
+    {
+      "level": 167,
+      "nextExp": 364739883,
+      "rebirthRp": 123984
+    },
+    {
+      "level": 168,
+      "nextExp": 384727628,
+      "rebirthRp": 127572
+    },
+    {
+      "level": 169,
+      "nextExp": 405810702,
+      "rebirthRp": 131160
+    },
+    {
+      "level": 170,
+      "nextExp": 428049128,
+      "rebirthRp": 135696
+    },
+    {
+      "level": 171,
+      "nextExp": 451506220,
+      "rebirthRp": 140232
+    },
+    {
+      "level": 172,
+      "nextExp": 476248760,
+      "rebirthRp": 144768
+    },
+    {
+      "level": 173,
+      "nextExp": 502347192,
+      "rebirthRp": 149304
+    },
+    {
+      "level": 174,
+      "nextExp": 529875818,
+      "rebirthRp": 153840
+    },
+    {
+      "level": 175,
+      "nextExp": 558913012,
+      "rebirthRp": 158376
+    },
+    {
+      "level": 176,
+      "nextExp": 589541445,
+      "rebirthRp": 162912
+    },
+    {
+      "level": 177,
+      "nextExp": 621848316,
+      "rebirthRp": 167448
+    },
+    {
+      "level": 178,
+      "nextExp": 655925603,
+      "rebirthRp": 171984
+    },
+    {
+      "level": 179,
+      "nextExp": 691870326,
+      "rebirthRp": 176520
+    },
+    {
+      "level": 180,
+      "nextExp": 729784819,
+      "rebirthRp": 182160
+    },
+    {
+      "level": 181,
+      "nextExp": 769777027,
+      "rebirthRp": 187800
+    },
+    {
+      "level": 182,
+      "nextExp": 811960808,
+      "rebirthRp": 193440
+    },
+    {
+      "level": 183,
+      "nextExp": 856456260,
+      "rebirthRp": 199080
+    },
+    {
+      "level": 184,
+      "nextExp": 903390063,
+      "rebirthRp": 204720
+    },
+    {
+      "level": 185,
+      "nextExp": 952895838,
+      "rebirthRp": 210360
+    },
+    {
+      "level": 186,
+      "nextExp": 1005114529,
+      "rebirthRp": 216000
+    },
+    {
+      "level": 187,
+      "nextExp": 1060194805,
+      "rebirthRp": 221640
+    },
+    {
+      "level": 188,
+      "nextExp": 1118293480,
+      "rebirthRp": 227280
+    },
+    {
+      "level": 189,
+      "nextExp": 1179575962,
+      "rebirthRp": 232920
+    },
+    {
+      "level": 190,
+      "nextExp": 1244216724,
+      "rebirthRp": 239832
+    },
+    {
+      "level": 191,
+      "nextExp": 1312399800,
+      "rebirthRp": 246744
+    },
+    {
+      "level": 192,
+      "nextExp": 1384319309,
+      "rebirthRp": 253656
+    },
+    {
+      "level": 193,
+      "nextExp": 1460180007,
+      "rebirthRp": 260568
+    },
+    {
+      "level": 194,
+      "nextExp": 1540197871,
+      "rebirthRp": 267480
+    },
+    {
+      "level": 195,
+      "nextExp": 1624600714,
+      "rebirthRp": 274392
+    },
+    {
+      "level": 196,
+      "nextExp": 1713628833,
+      "rebirthRp": 281304
+    },
+    {
+      "level": 197,
+      "nextExp": 1807535693,
+      "rebirthRp": 288216
+    },
+    {
+      "level": 198,
+      "nextExp": 1906588648,
+      "rebirthRp": 295128
+    },
+    {
+      "level": 199,
+      "nextExp": 2011069705,
+      "rebirthRp": 302040
+    },
     {
       "level": 200,
       "nextExp": 2283512000,
@@ -12128,7 +13123,8 @@ window.SKILL_ICONS_DATA = {};
   }
 
   // ============================================================
-  // 升等預測：原本 5 列 + 自選目標等級 A/B（最多 2 列），以及 Lv.200~350 經驗／RP 對照表視窗
+  function rpCell(r) { const v = Number(r && r.rebirthRp); return v > 0 ? formatBig(v) : "-"; }
+  // 升等預測：原本 5 列 + 自選目標等級 A/B（最多 2 列），以及 Lv.1~350 經驗／RP 對照表視窗
   // ============================================================
   const TARGET_LV_KEY = "ransworld_hub_target_lv_v1";
   let nextFiveCtx = null;   // 最近一次計算的參數，供自選目標 / 對照表重繪
@@ -12165,7 +13161,7 @@ window.SKILL_ICONS_DATA = {};
     const msg = (t) => `<tr ${bg}><td><b>Lv. ${Number.isFinite(lv) ? lv : "?"}</b> ${label}</td><td colspan="5" style="color:var(--muted)">${t}</td></tr>`;
 
     const row = levelMap.get(lv);
-    if (!row) return msg("目前僅收錄 Lv. 200 ~ 350 數據，請輸入範圍內的等級。");
+    if (!row) return msg("目前僅收錄 Lv. 1 ~ 350 數據，請輸入範圍內的等級。");
     if (lv <= currentLv) return msg(lv === currentLv ? "已是目前等級。" : "低於目前等級，無需計算。");
 
     const needFromNow = computeExpNeededToReachLevel(currentLv, currentExp, lv);
@@ -12178,7 +13174,7 @@ window.SKILL_ICONS_DATA = {};
         <td>${formatBig(needFromNow)}</td>
         <td>${Number.isFinite(totalMinutes) ? `<b>${formatDurationMinutes(totalMinutes)}</b>` : "-"}</td>
         <td>${etaDate ? formatShortMdHm(etaDate) : "-"}</td>
-        <td><b>${formatBig(Number(row.rebirthRp))}</b></td>
+        <td><b>${rpCell(row)}</b></td>
       </tr>
     `;
   }
@@ -12200,7 +13196,7 @@ window.SKILL_ICONS_DATA = {};
     let html = "";
 
     if (targets.length === 0) {
-      html = '<tr><td colspan="6" class="empty-cell">目前僅收錄 Lv. 200 ~ 350 數據，已達或超出可推算範圍。</td></tr>';
+      html = '<tr><td colspan="6" class="empty-cell">目前僅收錄 Lv. 1 ~ 350 數據，已達或超出可推算範圍。</td></tr>';
     } else {
       html = targets.map((row) => {
         const needFromNow = computeExpNeededToReachLevel(currentLv, currentExp, row.level);
@@ -12223,7 +13219,7 @@ window.SKILL_ICONS_DATA = {};
           <td>${formatBig(needFromNow)} <span style="color:var(--muted)">(+${formatCompactUnit(diffExp)})</span></td>
           <td>${timeCell}</td>
           <td>${etaDate ? formatShortMdHm(etaDate) : "-"}</td>
-          <td><b>${formatBig(Number(row.rebirthRp))}</b></td>
+          <td><b>${rpCell(row)}</b></td>
         </tr>
       `;
       }).join("");
@@ -12258,14 +13254,14 @@ window.SKILL_ICONS_DATA = {};
     box.style.cssText = "margin-bottom:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end";
     box.innerHTML = `
       <div class="field" style="margin:0;min-width:150px">
-        <label for="tgtLvA">自選目標等級 A（200~350）</label>
-        <input id="tgtLvA" type="number" min="200" max="350" step="1" placeholder="例：300" value="${saved.a}">
+        <label for="tgtLvA">自選目標等級 A（1~350）</label>
+        <input id="tgtLvA" type="number" min="1" max="350" step="1" placeholder="例：300" value="${saved.a}">
       </div>
       <div class="field" style="margin:0;min-width:150px">
-        <label for="tgtLvB">自選目標等級 B（200~350）</label>
-        <input id="tgtLvB" type="number" min="200" max="350" step="1" placeholder="例：320" value="${saved.b}">
+        <label for="tgtLvB">自選目標等級 B（1~350）</label>
+        <input id="tgtLvB" type="number" min="1" max="350" step="1" placeholder="例：320" value="${saved.b}">
       </div>
-      <button id="lvTableBtn" class="btn" type="button">查看 Lv.200~350 經驗／RP 表</button>
+      <button id="lvTableBtn" class="btn" type="button">查看 Lv.1~350 經驗／RP 表</button>
       <button id="tgtClearBtn" class="btn small-btn" type="button">清除目標</button>
       <span style="color:var(--muted);font-size:12px;flex-basis:100%">自選目標會接在下方預測表最後（藍底），計算後顯示到達所需時間與預計時間。</span>
     `;
@@ -12317,7 +13313,7 @@ window.SKILL_ICONS_DATA = {};
         <tr id="lvRow-${lv}" style="${hl}">
           <td><b>Lv. ${lv}</b> ${tags.join(" ")}</td>
           <td>${formatBig(Number(r.nextExp))}</td>
-          <td>${formatBig(Number(r.rebirthRp))}</td>
+          <td>${rpCell(r)}</td>
           <td>${Number.isFinite(need) ? formatBig(need) : "-"}</td>
           <td>${Number.isFinite(mins) ? formatDurationMinutes(mins) : "-"}</td>
           <td style="white-space:nowrap">
@@ -12349,12 +13345,12 @@ window.SKILL_ICONS_DATA = {};
     dlg.id = "lvTableDialog";
     dlg.innerHTML = `
       <div class="lv-head">
-        <h3 style="margin:0;font-size:16px">Lv.200~350 經驗／RP 對照表</h3>
+        <h3 style="margin:0;font-size:16px">Lv.1~350 經驗／RP 對照表</h3>
         <button id="lvTableClose" class="btn small-btn" type="button">關閉</button>
       </div>
       <div class="lv-tools">
         <label for="lvJump" style="color:var(--muted);font-size:13px">跳到等級</label>
-        <input id="lvJump" type="number" min="200" max="350" step="1" style="width:100px" placeholder="例：300">
+        <input id="lvJump" type="number" min="1" max="350" step="1" style="width:100px" placeholder="例：300">
         <span id="lvTableHint" style="color:var(--muted);font-size:12px"></span>
       </div>
       <div class="lv-scroll">
@@ -12400,7 +13396,7 @@ window.SKILL_ICONS_DATA = {};
     renderLevelTable();
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");
-    const focusLv = nextFiveCtx ? nextFiveCtx.currentLv : (readTargetLevel("tgtLvA") || 200);
+    const focusLv = nextFiveCtx ? nextFiveCtx.currentLv : (readTargetLevel("tgtLvA") || 1);
     const el = document.getElementById(`lvRow-${focusLv}`);
     if (el) el.scrollIntoView?.({ block: "center" });
   }
@@ -12446,7 +13442,7 @@ window.SKILL_ICONS_DATA = {};
 
     if (candidates.length === 0) {
       if (r1Main) r1Main.textContent = "無可比較候選";
-      if (r1Desc) r1Desc.textContent = "請確認等級是否在 Lv. 200 ~ 350 範圍內且每分鐘經驗值大於 0。";
+      if (r1Desc) r1Desc.textContent = "請確認等級是否在 Lv. 1 ~ 350 範圍內且每分鐘經驗值大於 0。";
       if (r2Main) r2Main.textContent = "-";
       if (r2Desc) r2Desc.textContent = "-";
       tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">目前無符合條件的轉生候選等級。</td></tr>';
@@ -12954,8 +13950,8 @@ window.SKILL_ICONS_DATA = {};
       return;
     }
 
-    if (!Number.isFinite(lvA) || !Number.isFinite(lvB) || lvA < 200 || lvB < lvA || lvB > 350) {
-      setError("請輸入有效的起點與終點等級（目前收錄範圍為 Lv. 200 ~ 350，且終點等級需大於或等於起點等級）。");
+    if (!Number.isFinite(lvA) || !Number.isFinite(lvB) || lvA < 1 || lvB < lvA || lvB > 350) {
+      setError("請輸入有效的起點與終點等級（目前收錄範圍為 Lv. 1 ~ 350，且終點等級需大於或等於起點等級）。");
       return;
     }
 
@@ -12989,8 +13985,8 @@ window.SKILL_ICONS_DATA = {};
         return;
       }
       const lv = capState.last.lv;
-      if (!getTotalExpForLevel(lv) || lv < 200 || lv > 350) {
-        setError("目前辨識到的等級不在 Lv. 200 ~ 350 範圍內。");
+      if (!getTotalExpForLevel(lv) || lv < 1 || lv > 350) {
+        setError("目前辨識到的等級不在 Lv. 1 ~ 350 範圍內。");
         return;
       }
       const elapsedSec = (capState.last.t - capState.base.t) / 1000;
