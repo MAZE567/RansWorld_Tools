@@ -12127,9 +12127,67 @@ window.SKILL_ICONS_DATA = {};
     return needed;
   }
 
+  // ============================================================
+  // 升等預測：原本 5 列 + 自選目標等級 A/B（最多 2 列），以及 Lv.200~350 經驗／RP 對照表視窗
+  // ============================================================
+  const TARGET_LV_KEY = "ransworld_hub_target_lv_v1";
+  let nextFiveCtx = null;   // 最近一次計算的參數，供自選目標 / 對照表重繪
+
+  function loadTargetLevels() {
+    try {
+      const o = JSON.parse(localStorage.getItem(TARGET_LV_KEY) || "{}");
+      return { a: o.a || "", b: o.b || "" };
+    } catch (_) {
+      return { a: "", b: "" };
+    }
+  }
+
+  function saveTargetLevels() {
+    try {
+      localStorage.setItem(TARGET_LV_KEY, JSON.stringify({
+        a: document.getElementById("tgtLvA")?.value || "",
+        b: document.getElementById("tgtLvB")?.value || ""
+      }));
+    } catch (_) {}
+  }
+
+  function readTargetLevel(id) {
+    const raw = document.getElementById(id)?.value;
+    if (raw === "" || raw == null) return null;
+    const n = Math.floor(Number(raw));
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function customTargetRowHtml(tag, lv, ctx) {
+    const { currentLv, currentExp, expPerMin, nowDate } = ctx;
+    const bg = 'style="background:rgba(94,168,255,.10)"';
+    const label = `<span style="color:var(--amber);font-size:12px">自選 ${tag}</span>`;
+    const msg = (t) => `<tr ${bg}><td><b>Lv. ${Number.isFinite(lv) ? lv : "?"}</b> ${label}</td><td colspan="5" style="color:var(--muted)">${t}</td></tr>`;
+
+    const row = levelMap.get(lv);
+    if (!row) return msg("目前僅收錄 Lv. 200 ~ 350 數據，請輸入範圍內的等級。");
+    if (lv <= currentLv) return msg(lv === currentLv ? "已是目前等級。" : "低於目前等級，無需計算。");
+
+    const needFromNow = computeExpNeededToReachLevel(currentLv, currentExp, lv);
+    const totalMinutes = expPerMin > 0 && Number.isFinite(needFromNow) ? needFromNow / expPerMin : NaN;
+    const etaDate = Number.isFinite(totalMinutes) ? new Date(nowDate.getTime() + totalMinutes * 60000) : null;
+    return `
+      <tr ${bg}>
+        <td><b>Lv. ${row.level}</b> ${label}</td>
+        <td>${formatBig(Number(row.nextExp))}</td>
+        <td>${formatBig(needFromNow)}</td>
+        <td>${Number.isFinite(totalMinutes) ? `<b>${formatDurationMinutes(totalMinutes)}</b>` : "-"}</td>
+        <td>${etaDate ? formatShortMdHm(etaDate) : "-"}</td>
+        <td><b>${formatBig(Number(row.rebirthRp))}</b></td>
+      </tr>
+    `;
+  }
+
   function renderNextFiveLevels(currentLv, currentExp, expPerMin, nowDate) {
     const tbody = document.getElementById("nextFiveBody");
     if (!tbody) return;
+
+    nextFiveCtx = { currentLv, currentExp, expPerMin, nowDate };
 
     const targets = [];
     for (let lv = currentLv + 1; lv <= currentLv + 5; lv += 1) {
@@ -12137,29 +12195,28 @@ window.SKILL_ICONS_DATA = {};
       if (row) targets.push(row);
     }
 
-    if (targets.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">目前僅收錄 Lv. 200 ~ 350 數據，已達或超出可推算範圍。</td></tr>';
-      return;
-    }
-
     let prevNeededExp = 0;
     let prevMinutes = 0;
+    let html = "";
 
-    tbody.innerHTML = targets.map((row) => {
-      const needFromNow = computeExpNeededToReachLevel(currentLv, currentExp, row.level);
-      const diffExp = needFromNow - prevNeededExp;
-      const totalMinutes = expPerMin > 0 && Number.isFinite(needFromNow) ? needFromNow / expPerMin : NaN;
-      const diffMinutes = Number.isFinite(totalMinutes) ? totalMinutes - prevMinutes : NaN;
-      const etaDate = Number.isFinite(totalMinutes) ? new Date(nowDate.getTime() + totalMinutes * 60000) : null;
+    if (targets.length === 0) {
+      html = '<tr><td colspan="6" class="empty-cell">目前僅收錄 Lv. 200 ~ 350 數據，已達或超出可推算範圍。</td></tr>';
+    } else {
+      html = targets.map((row) => {
+        const needFromNow = computeExpNeededToReachLevel(currentLv, currentExp, row.level);
+        const diffExp = needFromNow - prevNeededExp;
+        const totalMinutes = expPerMin > 0 && Number.isFinite(needFromNow) ? needFromNow / expPerMin : NaN;
+        const diffMinutes = Number.isFinite(totalMinutes) ? totalMinutes - prevMinutes : NaN;
+        const etaDate = Number.isFinite(totalMinutes) ? new Date(nowDate.getTime() + totalMinutes * 60000) : null;
 
-      prevNeededExp = needFromNow;
-      if (Number.isFinite(totalMinutes)) prevMinutes = totalMinutes;
+        prevNeededExp = needFromNow;
+        if (Number.isFinite(totalMinutes)) prevMinutes = totalMinutes;
 
-      const timeCell = Number.isFinite(totalMinutes)
-        ? `<b>${formatDurationMinutes(totalMinutes)}</b> (${formatDurationMinutes(diffMinutes)})`
-        : "-";
+        const timeCell = Number.isFinite(totalMinutes)
+          ? `<b>${formatDurationMinutes(totalMinutes)}</b> (${formatDurationMinutes(diffMinutes)})`
+          : "-";
 
-      return `
+        return `
         <tr>
           <td><b>Lv. ${row.level}</b></td>
           <td>${formatBig(Number(row.nextExp))}</td>
@@ -12169,7 +12226,183 @@ window.SKILL_ICONS_DATA = {};
           <td><b>${formatBig(Number(row.rebirthRp))}</b></td>
         </tr>
       `;
+      }).join("");
+    }
+
+    [["A", "tgtLvA"], ["B", "tgtLvB"]].forEach(([tag, id]) => {
+      const lv = readTargetLevel(id);
+      if (lv === null) return;
+      html += customTargetRowHtml(tag, lv, nextFiveCtx);
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  function refreshNextFive() {
+    if (nextFiveCtx) {
+      renderNextFiveLevels(nextFiveCtx.currentLv, nextFiveCtx.currentExp, nextFiveCtx.expPerMin, nextFiveCtx.nowDate);
+    }
+    const dlg = document.getElementById("lvTableDialog");
+    if (dlg && dlg.open) renderLevelTable();
+  }
+
+  function ensureTargetUi() {
+    if (document.getElementById("tgtLvA")) return;
+    const body = document.getElementById("nextFiveBody");
+    const card = body ? body.closest(".card") : null;
+    if (!card || !card.parentNode) return;
+
+    const saved = loadTargetLevels();
+    const box = document.createElement("div");
+    box.className = "card";
+    box.style.cssText = "margin-bottom:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end";
+    box.innerHTML = `
+      <div class="field" style="margin:0;min-width:150px">
+        <label for="tgtLvA">自選目標等級 A（200~350）</label>
+        <input id="tgtLvA" type="number" min="200" max="350" step="1" placeholder="例：300" value="${saved.a}">
+      </div>
+      <div class="field" style="margin:0;min-width:150px">
+        <label for="tgtLvB">自選目標等級 B（200~350）</label>
+        <input id="tgtLvB" type="number" min="200" max="350" step="1" placeholder="例：320" value="${saved.b}">
+      </div>
+      <button id="lvTableBtn" class="btn" type="button">查看 Lv.200~350 經驗／RP 表</button>
+      <button id="tgtClearBtn" class="btn small-btn" type="button">清除目標</button>
+      <span style="color:var(--muted);font-size:12px;flex-basis:100%">自選目標會接在下方預測表最後（藍底），計算後顯示到達所需時間與預計時間。</span>
+    `;
+    card.parentNode.insertBefore(box, card);
+
+    ["tgtLvA", "tgtLvB"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        saveTargetLevels();
+        refreshNextFive();
+      });
+    });
+    document.getElementById("tgtClearBtn").addEventListener("click", () => {
+      document.getElementById("tgtLvA").value = "";
+      document.getElementById("tgtLvB").value = "";
+      saveTargetLevels();
+      refreshNextFive();
+    });
+    document.getElementById("lvTableBtn").addEventListener("click", openLevelTable);
+  }
+
+  function renderLevelTable() {
+    const tbody = document.getElementById("lvTableBody");
+    const hint = document.getElementById("lvTableHint");
+    if (!tbody) return;
+
+    const ctx = nextFiveCtx;
+    const a = readTargetLevel("tgtLvA");
+    const b = readTargetLevel("tgtLvB");
+    if (hint) {
+      hint.textContent = ctx
+        ? `以目前 Lv.${ctx.currentLv} 與每分鐘 ${ctx.expPerMin > 0 ? formatBig(ctx.expPerMin) : "-"} EXP 估算到達時間。`
+        : "尚未計算：按「立即計算效益與轉生建議」後，這裡會顯示到達各等級所需的時間。";
+    }
+
+    tbody.innerHTML = levelRows.map((r) => {
+      const lv = Number(r.level);
+      let need = NaN;
+      let mins = NaN;
+      if (ctx && lv > ctx.currentLv) {
+        need = computeExpNeededToReachLevel(ctx.currentLv, ctx.currentExp, lv);
+        if (ctx.expPerMin > 0 && Number.isFinite(need)) mins = need / ctx.expPerMin;
+      }
+      const tags = [];
+      if (ctx && lv === ctx.currentLv) tags.push('<span style="color:var(--green)">目前</span>');
+      if (lv === a) tags.push('<span style="color:var(--amber)">A</span>');
+      if (lv === b) tags.push('<span style="color:var(--amber)">B</span>');
+      const hl = lv === a || lv === b ? 'background:rgba(94,168,255,.12)' : (ctx && lv === ctx.currentLv ? 'background:rgba(72,214,161,.10)' : '');
+      return `
+        <tr id="lvRow-${lv}" style="${hl}">
+          <td><b>Lv. ${lv}</b> ${tags.join(" ")}</td>
+          <td>${formatBig(Number(r.nextExp))}</td>
+          <td>${formatBig(Number(r.rebirthRp))}</td>
+          <td>${Number.isFinite(need) ? formatBig(need) : "-"}</td>
+          <td>${Number.isFinite(mins) ? formatDurationMinutes(mins) : "-"}</td>
+          <td style="white-space:nowrap">
+            <button class="btn small-btn" type="button" data-set-target="A" data-lv="${lv}">設為 A</button>
+            <button class="btn small-btn" type="button" data-set-target="B" data-lv="${lv}">設為 B</button>
+          </td>
+        </tr>
+      `;
     }).join("");
+  }
+
+  function ensureLevelTableDialog() {
+    if (document.getElementById("lvTableDialog")) return;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      #lvTableDialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;width:min(860px,94vw);max-height:88vh;box-shadow:var(--shadow)}
+      #lvTableDialog::backdrop{background:rgba(0,0,0,.62)}
+      #lvTableDialog .lv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+      #lvTableDialog .lv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px}
+      #lvTableDialog .lv-scroll{max-height:60vh;overflow:auto;padding:0 16px 14px}
+      #lvTableDialog table{width:100%;border-collapse:collapse;font-size:13px}
+      #lvTableDialog th{position:sticky;top:0;background:var(--card2);text-align:left;padding:8px 10px;z-index:1}
+      #lvTableDialog td{padding:7px 10px;border-top:1px solid var(--line)}
+    `;
+    document.head.appendChild(style);
+
+    const dlg = document.createElement("dialog");
+    dlg.id = "lvTableDialog";
+    dlg.innerHTML = `
+      <div class="lv-head">
+        <h3 style="margin:0;font-size:16px">Lv.200~350 經驗／RP 對照表</h3>
+        <button id="lvTableClose" class="btn small-btn" type="button">關閉</button>
+      </div>
+      <div class="lv-tools">
+        <label for="lvJump" style="color:var(--muted);font-size:13px">跳到等級</label>
+        <input id="lvJump" type="number" min="200" max="350" step="1" style="width:100px" placeholder="例：300">
+        <span id="lvTableHint" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <div class="lv-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>等級</th>
+              <th>升級所需 EXP</th>
+              <th>轉生 RP</th>
+              <th>從目前累積所需 EXP</th>
+              <th>預計所需時間</th>
+              <th>設為自選目標</th>
+            </tr>
+          </thead>
+          <tbody id="lvTableBody"></tbody>
+        </table>
+      </div>
+    `;
+    document.body.appendChild(dlg);
+
+    document.getElementById("lvTableClose").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    document.getElementById("lvJump").addEventListener("input", (e) => {
+      const lv = Math.floor(Number(e.target.value));
+      const el = document.getElementById(`lvRow-${lv}`);
+      if (el) el.scrollIntoView?.({ block: "center" });
+    });
+    dlg.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-set-target]");
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.setTarget === "A" ? "tgtLvA" : "tgtLvB");
+      if (!input) return;
+      input.value = btn.dataset.lv;
+      saveTargetLevels();
+      refreshNextFive();
+    });
+  }
+
+  function openLevelTable() {
+    ensureLevelTableDialog();
+    const dlg = document.getElementById("lvTableDialog");
+    if (!dlg) return;
+    renderLevelTable();
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+    const focusLv = nextFiveCtx ? nextFiveCtx.currentLv : (readTargetLevel("tgtLvA") || 200);
+    const el = document.getElementById(`lvRow-${focusLv}`);
+    if (el) el.scrollIntoView?.({ block: "center" });
   }
 
   function renderRebirthRecommendations(startDate, nowDate, currentLv, currentExp, expPerMin, rpBonusPct, searchMaxLv) {
@@ -12801,6 +13034,8 @@ window.SKILL_ICONS_DATA = {};
     setupExpSync("A");
     setupExpSync("B");
     setupWindowCapture();
+    ensureTargetUi();
+    ensureLevelTableDialog();
 
     const runBtn = document.getElementById("runCalcBtn");
     if (runBtn) {
